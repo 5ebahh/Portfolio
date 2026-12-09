@@ -124,67 +124,114 @@
     pages.push(page);
   };
 
-  chapters.forEach((chapter) => {
-    chapter.photos.forEach((p, k) => {
-      const s = size(p);
-      const needsHead = TEXT && k === 0;
-      const spotOn = () => {
-        if (needsHead) {
-          const headY = page.items.length ? page.bottom + 5 : 4;
-          return { headY, y: headY + HEAD_H };
-        }
-        const last = page.prev;
-        if (!last) return { y: page.cursor };
-        // Side by side (and flush to the edges) only when both fit across,
-        // so a photo never covers the caption of the one before it.
-        const besides = last.w + s.w <= 100 - EDGE * 2;
-        return { y: last.y + last.h * (besides ? 0.56 : 1) + 4, flush: besides };
-      };
-      let spot = page && page.items.length < 3 ? spotOn() : null;
-      if (!spot || spot.y + s.h > BOTTOM) {
-        newPage();
-        spot = spotOn();
+  // Photos only (TEXT off): at least MIN_PER_PAGE photos on every page, in
+  // a loose two-column grid. Pages come in pairs; any extra photos are
+  // shared out so some pages hold one or two more.
+  const MIN_PER_PAGE = 4;
+  function gridPages() {
+    const N = photos.length;
+    let count = Math.max(1, Math.floor(N / MIN_PER_PAGE));
+    if (count % 2 && count > 1) count -= 1;
+    const per = Array.from({ length: count }, (_, i) =>
+      Math.floor(N / count) + (i < N % count ? 1 : 0));
+    const GAP = 4;
+    const TOP = 4;
+    let at = 0;
+    per.forEach((k) => {
+      const pg = { type: 'photos', items: [], heads: [] };
+      const rows = Math.ceil(k / 2);
+      const slotW = (100 - EDGE * 2 - GAP) / 2;
+      const slotH = (PAGE_H - TOP * 2 - GAP * (rows - 1)) / rows;
+      for (let i = 0; i < k; i++) {
+        const p = photos[at + i];
+        const ratio = p.w / p.h;
+        const row = Math.floor(i / 2);
+        const alone = i === k - 1 && k % 2;   // last photo of an odd row: centred
+        // As big as the slot allows (a little smaller, so tilted prints don't touch).
+        let w = Math.min(slotW * 0.94, (slotH * 0.92 - 3.2) * ratio + 3.2);
+        const h = (w - 3.2) / ratio + 3.2;
+        const x0 = alone ? (100 - slotW) / 2 : EDGE + (i % 2) * (slotW + GAP);
+        const y0 = TOP + row * (slotH + GAP);
+        const jx = (((n * 7) % 5) - 2) * 0.8;   // small, steady nudges
+        const jy = (((n * 3) % 5) - 2) * 0.6;
+        pg.items.push({
+          p, w, h,
+          x: Math.min(Math.max(x0 + (slotW - w) / 2 + jx, 2), 98 - w),
+          y: Math.min(Math.max(y0 + (slotH - h) / 2 + jy, 2), PAGE_H - 2 - h),
+          tilt: TILTS[n % TILTS.length],
+        });
+        n += 1;
       }
-      if (needsHead) {
-        page.heads.push({ chapter, y: spot.headY });
-        page.prev = null;
-        chapter.page = pages.length - 1;
-      }
-      const left = (page.items.length + page.flip) % 2 === 0;
-      if (spot.flush) {
-        const last = page.prev;
-        last.x = last.x + last.w / 2 < 50 ? EDGE : 100 - EDGE - last.w;
-      }
-      const nudge = spot.flush ? 0 : (n * 5) % 7;
-      const item = {
-        p, ...s, y: spot.y,
-        x: left ? EDGE + nudge : 100 - EDGE - s.w - nudge,
-        tilt: TILTS[n % TILTS.length],
-      };
-      page.items.push(item);
-      page.prev = item;
-      page.bottom = Math.max(page.bottom, item.y + item.h);
-      n += 1;
+      at += k;
+      pages.push(pg);
     });
-  });
-  // Balance each page: a lone photo becomes a bigger, centered feature;
-  // other pages without a heading sit in the middle of the page.
-  pages.forEach((pg) => {
-    if (pg.type !== 'photos' || pg.heads.length) return;
-    if (pg.items.length === 1) {
-      const it = pg.items[0];
-      const ratio = it.p.w / it.p.h;
-      it.w = Math.min(it.w * 1.3, ratio < 0.87 ? 50 : 68);
-      it.h = (it.w - 3.2) / ratio + 1.6 + CAP;
-      it.x = (100 - it.w) / 2 + (it.tilt > 0 ? 3 : -3);
-      it.y = Math.max(6, (PAGE_H - it.h) / 2 - 3);
-      pg.bottom = it.y + it.h;
-      return;
-    }
-    const shift = Math.max(0, (BOTTOM - pg.bottom) / 2);
-    pg.items.forEach((it) => { it.y += shift; });
-    pg.bottom += shift;
-  });
+  }
+
+  if (!TEXT) gridPages();
+  else {
+    chapters.forEach((chapter) => {
+      chapter.photos.forEach((p, k) => {
+        const s = size(p);
+        const needsHead = TEXT && k === 0;
+        const spotOn = () => {
+          if (needsHead) {
+            const headY = page.items.length ? page.bottom + 5 : 4;
+            return { headY, y: headY + HEAD_H };
+          }
+          const last = page.prev;
+          if (!last) return { y: page.cursor };
+          // Side by side (and flush to the edges) only when both fit across,
+          // so a photo never covers the caption of the one before it.
+          const besides = last.w + s.w <= 100 - EDGE * 2;
+          return { y: last.y + last.h * (besides ? 0.56 : 1) + 4, flush: besides };
+        };
+        let spot = page && page.items.length < 3 ? spotOn() : null;
+        if (!spot || spot.y + s.h > BOTTOM) {
+          newPage();
+          spot = spotOn();
+        }
+        if (needsHead) {
+          page.heads.push({ chapter, y: spot.headY });
+          page.prev = null;
+          chapter.page = pages.length - 1;
+        }
+        const left = (page.items.length + page.flip) % 2 === 0;
+        if (spot.flush) {
+          const last = page.prev;
+          last.x = last.x + last.w / 2 < 50 ? EDGE : 100 - EDGE - last.w;
+        }
+        const nudge = spot.flush ? 0 : (n * 5) % 7;
+        const item = {
+          p, ...s, y: spot.y,
+          x: left ? EDGE + nudge : 100 - EDGE - s.w - nudge,
+          tilt: TILTS[n % TILTS.length],
+        };
+        page.items.push(item);
+        page.prev = item;
+        page.bottom = Math.max(page.bottom, item.y + item.h);
+        n += 1;
+      });
+    });
+    // Balance each page: a lone photo becomes a bigger, centered feature;
+    // other pages without a heading sit in the middle of the page.
+    pages.forEach((pg) => {
+      if (pg.type !== 'photos' || pg.heads.length) return;
+      if (pg.items.length === 1) {
+        const it = pg.items[0];
+        const ratio = it.p.w / it.p.h;
+        it.w = Math.min(it.w * 1.3, ratio < 0.87 ? 50 : 68);
+        it.h = (it.w - 3.2) / ratio + 1.6 + CAP;
+        it.x = (100 - it.w) / 2 + (it.tilt > 0 ? 3 : -3);
+        it.y = Math.max(6, (PAGE_H - it.h) / 2 - 3);
+        pg.bottom = it.y + it.h;
+        return;
+      }
+      const shift = Math.max(0, (BOTTOM - pg.bottom) / 2);
+      pg.items.forEach((it) => { it.y += shift; });
+      pg.bottom += shift;
+    });
+
+  }
 
   // Every spread has two pages.
   if (pages.length % 2) pages.push({ type: 'notes' });
