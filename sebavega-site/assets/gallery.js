@@ -17,6 +17,7 @@
   if (!root || !photos.length || !window.St?.PageFlip) return;
 
   const stage = root.querySelector('.sb-stage');
+  const desk = root.querySelector('.sb-desk');
   const prevBtn = root.querySelector('.sb-prev');
   const nextBtn = root.querySelector('.sb-next');
   const count = root.querySelector('.sb-count');
@@ -87,7 +88,7 @@
 
   const size = (p) => {
     const ratio = p.w / p.h;
-    const w = ratio > 1.15 ? 52 : ratio < 0.87 ? 37 : 43;
+    const w = ratio > 1.15 ? 50 : ratio < 0.87 ? 36 : 42;
     return { w, h: (w - 3.2) / ratio + 1.6 + 7 };   // print border + caption strip
   };
 
@@ -116,8 +117,10 @@
         }
         const last = page.prev;
         if (!last) return { y: page.cursor };
-        const besides = last.w + s.w <= 92;
-        return { y: last.y + last.h * (besides ? 0.56 : 1) + 4 };
+        // Side by side (and flush to the edges) only when both fit across,
+        // so a photo never covers the caption of the one before it.
+        const besides = last.w + s.w <= 86;
+        return { y: last.y + last.h * (besides ? 0.56 : 1) + 4, flush: besides };
       };
       let spot = page && page.items.length < 3 ? spotOn() : null;
       if (!spot || spot.y + s.h > BOTTOM) {
@@ -130,7 +133,11 @@
         chapter.page = pages.length - 1;
       }
       const left = (page.items.length + page.flip) % 2 === 0;
-      const nudge = (n * 5) % 7;
+      if (spot.flush) {
+        const last = page.prev;
+        last.x = last.x < 50 ? 7 : 100 - 7 - last.w;
+      }
+      const nudge = spot.flush ? 0 : (n * 5) % 7;
       const item = {
         p, ...s, y: spot.y,
         x: left ? 7 + nudge : 100 - 7 - s.w - nudge,
@@ -240,11 +247,13 @@
 
   function fitStage() {
     const controls = root.querySelector('.sb-controls').offsetHeight || 56;
-    const availH = Math.max(300, innerHeight - header.offsetHeight - controls - 56);
-    const availW = root.clientWidth;
+    // Room for the leather cover around the pages (see --sb-rim in the CSS).
+    const rim = parseFloat(getComputedStyle(root).getPropertyValue('--sb-rim')) || 16;
+    const availH = Math.max(300, innerHeight - header.offsetHeight - controls - 56 - rim * 3.2);
+    const availW = root.clientWidth - rim * 2;
     const spread = innerWidth >= 700 && availW >= 660;
     const width = Math.floor(Math.min(availW, availH * RATIO * (spread ? 2 : 1)));
-    stage.style.width = `${width}px`;
+    desk.style.width = `${width}px`;
     root.dataset.layout = spread ? 'spread' : 'single';
     return spread;
   }

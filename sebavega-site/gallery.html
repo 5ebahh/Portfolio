@@ -71,7 +71,16 @@
            assets/gallery/photos.js; page turning is StPageFlip (MIT),
            the same engine as the Scope flipbook. -->
       <section class="sb" aria-label="Photo scrapbook" data-at="start">
-        <div class="sb-stage"></div>
+        <div class="sb-desk">
+          <!-- The leather book around the pages: cover, page edges, spine
+               and ribbon. Drawn in CSS; shown while the book is open. -->
+          <div class="sb-shell" aria-hidden="true">
+            <span class="sb-edges"></span>
+            <span class="sb-spine"></span>
+            <span class="sb-ribbon"></span>
+          </div>
+          <div class="sb-stage"></div>
+        </div>
         <div class="sb-controls">
           <button type="button" class="sb-btn sb-prev" aria-label="Previous page"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 1h1v1H5zM4 2h1v1H4zM3 3h1v2H3zM4 5h1v1H4zM5 6h1v1H5z"/></svg></button>
           <p class="sb-count" aria-live="polite"></p>
