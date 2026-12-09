@@ -16,7 +16,7 @@
   --gal-row: clamp(220px, calc(100svh - 490px), 520px);
   --gal-gap: clamp(14px, 1.4vw, 24px);
   --gal-zoom: 2.6;
-  --gal-loupe: clamp(168px, 13vw, 232px);
+  --gal-loupe: clamp(120px, 9vw, 168px);
   --gal-pixel: Determination, 'Pixelify Sans', monospace;
 }
 
@@ -29,7 +29,6 @@
 /* ---------- Intro ---------- */
 .gal-intro,
 .gal-controls,
-.gal-more,
 .gal-status {
   width: min(100% - 40px, 1120px);
   margin-inline: auto;
@@ -250,11 +249,6 @@
   clip-path: inset(50%);
 }
 
-.gal-more {
-  margin-top: 28px;
-  font: 400 17px/1.3 var(--gal-pixel);
-  color: var(--muted);
-}
 
 .gal-noscript { padding: 0 20px; }
 
