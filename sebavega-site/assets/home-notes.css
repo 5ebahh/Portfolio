@@ -24,41 +24,60 @@ body.home-notes-draft #pixel-paper .paper-sheet {
   border: 0;
 }
 
-/* Both sticky notes stay a comfortable reading size (up to 960px and
-   1000px wide) and scale down with the screen. */
+/* "A little about me" sticky note. It grows with big screens (up to
+   1180px wide) and keeps the text and photo strip side by side above 600px. */
 body.home-notes-draft #pixel-paper .paper-about {
   background: #f7e59a;
   transform: rotate(-.8deg);
-  width: min(94%, 960px);
+  width: min(94%, clamp(960px, 58vw, 1180px));
   max-width: none;
-  padding: clamp(24px, 4vw, 56px);
+  padding: clamp(24px, 3vw, 48px) clamp(24px, 4vw, 56px);
 }
 
 body.home-notes-draft #pixel-paper .paper-about-layout {
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(32px, 4vw, 56px);
+  align-items: center;
 }
 
-body.home-notes-draft #pixel-paper .paper-about-layout p {
-  max-width: 60ch;
+body.home-notes-draft #pixel-paper .paper-about .paper-kicker {
+  font-size: clamp(13px, .8vw, 16px);
+  margin-bottom: 14px;
 }
 
 body.home-notes-draft #pixel-paper .paper-about-layout h2 {
-  font-size: clamp(32px, 3.6vw, 52px);
+  font-size: clamp(32px, 3.6vw, 76px);
+  line-height: 1.05;
+  margin-bottom: 10px;
+}
+
+body.home-notes-draft #pixel-paper .paper-about-body p {
+  max-width: 62ch;
+  font-size: clamp(16px, 1.15vw, 23px);
+  text-wrap: pretty;
+}
+
+body.home-notes-draft #pixel-paper .paper-about-body p:last-child {
+  margin-bottom: 0;
+}
+
+body.home-notes-draft #pixel-paper .nowrap {
+  white-space: nowrap;
 }
 
 body.home-notes-draft #pixel-paper .paper-sheet .paper-lead {
   font-size: clamp(18px, 1.7vw, 23px);
 }
 
-/* Photo-booth strip: three photos stacked on a white strip, tilted and
-   poking out of the sticky note a little. */
+/* Photo-booth strip: three photos stacked on a white strip, tilted, sitting
+   fully inside the sticky note on the right. */
 body.home-notes-draft #pixel-paper .paper-photostrip {
-  justify-self: center;
+  justify-self: end;
+  align-self: center;
   display: grid;
   gap: clamp(8px, 0.9vw, 12px);
-  width: clamp(150px, 15vw, 210px);
-  margin: -48px 0;
+  width: clamp(136px, 12.5vw, 250px);
+  margin: 0;
   padding: clamp(10px, 1vw, 14px) clamp(10px, 1vw, 14px) 0;
   background: #fffdf6;
   transform: rotate(4deg);
@@ -70,7 +89,8 @@ body.home-notes-draft #pixel-paper .photostrip-frame {
   place-items: center;
   aspect-ratio: 4 / 3;
   width: 100%;
-  object-fit: cover;          /* for real <img> photos */
+  height: auto;
+  object-fit: cover;
   background: #dfdfd9;
   color: var(--ink);
   font-size: 13px;
@@ -80,8 +100,57 @@ body.home-notes-draft #pixel-paper .paper-photostrip figcaption {
   padding: 4px 0 12px;
   font-family: salted, Gabarito, sans-serif;
   color: var(--blue);
-  font-size: clamp(18px, 1.6vw, 24px);
+  font-size: clamp(16px, 1.3vw, 28px);
+  white-space: nowrap;
   text-align: center;
+}
+
+/* Phones: kicker and heading span the note, then the paragraphs and the
+   (still vertical) strip sit side by side, centered on each other. */
+@media (max-width: 600px) {
+  body.home-notes-draft #pixel-paper .paper-about {
+    width: 100%;
+  }
+
+  body.home-notes-draft #pixel-paper .paper-about-layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "kicker kicker"
+      "title  title"
+      "body   strip";
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: center;
+  }
+
+  body.home-notes-draft #pixel-paper .paper-about-text {
+    display: contents;
+  }
+
+  body.home-notes-draft #pixel-paper .paper-about .paper-kicker {
+    grid-area: kicker;
+  }
+
+  body.home-notes-draft #pixel-paper .paper-about-layout h2 {
+    grid-area: title;
+    margin-bottom: 8px;
+  }
+
+  body.home-notes-draft #pixel-paper .paper-about-body {
+    grid-area: body;
+  }
+
+  body.home-notes-draft #pixel-paper .paper-photostrip {
+    grid-area: strip;
+    width: clamp(112px, 30vw, 200px);
+    padding: 8px 8px 0;
+    gap: 6px;
+    transform: rotate(3deg);
+  }
+
+  body.home-notes-draft #pixel-paper .paper-photostrip figcaption {
+    font-size: clamp(14px, 3.6vw, 20px);
+  }
 }
 
 body.home-notes-draft #pixel-paper .paper-tape {
@@ -147,12 +216,15 @@ body.home-notes-draft #pixel-paper .resume-dates {
   font-size: 14px;
 }
 
+/* "Three of my favorites." sits higher; the grid's top margin gives the
+   pushpins room (the heading's own bottom margin collapses into it). */
 body.home-notes-draft #pixel-paper .paper-favorites-heading {
-  padding-top: clamp(40px, 5vw, 80px);
+  padding-top: clamp(24px, 3.5vw, 56px);
 }
 
 body.home-notes-draft #pixel-paper .paper-favorites-grid {
   max-width: 1400px;
+  margin-top: clamp(56px, 5.5vw, 76px);
   gap: clamp(24px, 3vw, 44px);
 }
 
@@ -230,30 +302,6 @@ body.home-notes-draft #pixel-paper .paper-favorites-grid .paper-project-caption 
 
 body.home-notes-draft #pixel-paper .paper-favorites-grid p {
   margin-inline: auto;
-}
-
-@media (max-width: 900px) {
-  body.home-notes-draft #pixel-paper .paper-about {
-    width: 100%;
-  }
-
-  body.home-notes-draft #pixel-paper .paper-about-layout {
-    grid-template-columns: 1fr;
-  }
-
-  /* On tablets and phones the strip turns sideways under the text. */
-  body.home-notes-draft #pixel-paper .paper-photostrip {
-    grid-template-columns: repeat(3, 1fr);
-    width: min(100%, 460px);
-    margin: 8px auto -40px;
-    padding-bottom: clamp(10px, 1vw, 14px);
-    transform: rotate(2deg);
-  }
-
-  body.home-notes-draft #pixel-paper .paper-photostrip figcaption {
-    grid-column: 1 / -1;
-    padding: 0 0 2px;
-  }
 }
 
 @media (max-width: 768px) {
