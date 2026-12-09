@@ -32,6 +32,7 @@
   const viewer = document.querySelector('.gal-viewer');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const phoneWidth = matchMedia('(max-width: 699px)');
 
   // The book art (in art pixels): 270 x 181 per frame, with a writable
   // area of 115 x 141 on each page.
@@ -75,6 +76,9 @@
     return `<svg viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${rects}</svg>`;
   };
   const STICKER_ORDER = ['star', 'camera', 'heart', 'sun', 'flower', 'wow', 'leaf'];
+  // Stickers and the squiggle under chapter titles. Off for now, to give
+  // the photos more room; set to true to bring them back.
+  const DECOR = false;
   const TAPES = ['#f2c14ecc', '#8fb8decc', '#f2a3b3cc', '#a7cf8fcc'];
   const TILTS = [-3, 2.2, -1.4, 3, -2.2, 1.2];
   const squiggle = '<svg viewBox="0 0 40 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h3v1H0zM3 1h3v1H3zM6 2h3v1H6zM9 3h3v1H9zM12 2h3v1h-3zM15 1h3v1h-3zM18 2h3v1h-3zM21 3h3v1h-3zM24 2h3v1h-3zM27 1h3v1h-3zM30 2h3v1h-3zM33 3h3v1h-3zM36 2h3v1h-3z"/></svg>';
@@ -96,14 +100,14 @@
 
   const size = (p) => {
     const ratio = p.w / p.h;
-    const w = ratio > 1.15 ? 48 : ratio < 0.87 ? 34 : 40;
+    const w = ratio > 1.15 ? 52 : ratio < 0.87 ? 37 : 44;
     return { w, h: (w - 3.2) / ratio + 1.6 + 7 };   // print border + caption strip
   };
 
   // Lay photos down each page in a loose zigzag. A new chapter starts
   // partway down a page when there's room for its heading and first photo;
   // otherwise it (or the next photo) starts a fresh page. Max three photos.
-  const HEAD_H = 22;
+  const HEAD_H = DECOR ? 22 : 18;
   const BOTTOM = PAGE_H - 8;
   const EDGE = 5;   // side margin
   const pages = [{ type: 'contents' }];
@@ -128,7 +132,7 @@
         if (!last) return { y: page.cursor };
         // Side by side (and flush to the edges) only when both fit across,
         // so a photo never covers the caption of the one before it.
-        const besides = last.w + s.w <= 100 - EDGE * 2 - 4;
+        const besides = last.w + s.w <= 100 - EDGE * 2;
         return { y: last.y + last.h * (besides ? 0.56 : 1) + 4, flush: besides };
       };
       let spot = page && page.items.length < 3 ? spotOn() : null;
@@ -185,7 +189,7 @@
   const SPOTS = [[78, 4, 13], [80, 98, 12], [6, 99, 11], [5, 4, 12], [83, 56, 10], [4, 60, 10], [44, 103, 10], [72, 28, 11], [42, 3, 10]];
   const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   pages.forEach((page, i) => {
-    if (page.type !== 'photos' && page.type !== 'notes') return;
+    if (!DECOR || (page.type !== 'photos' && page.type !== 'notes')) return;
     const taken = (page.items || []).map((it) => ({ x: it.x - 2, y: it.y - 4, w: it.w + 4, h: it.h + 6 }));
     (page.heads || []).forEach((hd) => taken.push({ x: 3, y: hd.y - 2, w: 94, h: HEAD_H }));
     page.stickers = [];
@@ -218,7 +222,7 @@
       html = '<p class="sb-notes">More pages soon.</p>';
     } else {
       page.heads.forEach((hd) => {
-        html += `<header class="sb-head" style="top:${hd.y}cqw"><h2>${esc(hd.chapter.title)}</h2><p>${esc(hd.chapter.dates)}</p>${squiggle}</header>`;
+        html += `<header class="sb-head" style="top:${hd.y}cqw"><h2>${esc(hd.chapter.title)}</h2><p>${esc(hd.chapter.dates)}</p>${DECOR ? squiggle : ''}</header>`;
       });
       page.items.forEach((it) => {
         const p = it.p;
@@ -251,17 +255,16 @@
   let single = false;            // phones show one page at a time
   let busy = false;
 
-  // Fit the book to the screen. Whole-number pixel sizes keep the art
-  // crisp, so round down unless that would waste a lot of space.
+  // Fit the book to the screen, below the navbar.
   function fit() {
-    const controls = root.querySelector('.sb-controls').offsetHeight || 56;
     const availW = root.clientWidth;
-    const availH = Math.max(260, innerHeight - header.offsetHeight - controls - 48);
-    single = innerWidth < 700;
+    const availH = Math.max(260, innerHeight - header.offsetHeight - 28);
+    single = phoneWidth.matches;
     const artW = single ? ART_W / 2 : ART_W;
     let s = Math.min(availW / artW, availH / ART_H);
-    if (Math.abs(Math.round(s) - s) < 0.03) s = Math.round(s);   // a hair off a whole number
-    else if (Math.floor(s) >= s * 0.86) s = Math.floor(s);
+    // As big as fits; snap to a whole number when it's a hair away, which
+    // keeps every art pixel the same size.
+    if (Math.abs(Math.round(s) - s) < 0.03) s = Math.round(s);
     root.style.setProperty('--s', s);
     view.style.width = `${artW * s}px`;
     view.style.height = `${ART_H * s}px`;
@@ -350,6 +353,13 @@
 
   prevBtn.addEventListener('click', prev);
   nextBtn.addEventListener('click', next);
+
+  // Desktop: clicking an empty part of a page turns it.
+  view.addEventListener('click', (e) => {
+    if (single || suppressClick || e.target.closest('button, a')) return;
+    if (e.target.closest('.bk-left')) prev();
+    else if (e.target.closest('.bk-right')) next();
+  });
 
   // Contents links and the color index.
   view.addEventListener('click', async (e) => {

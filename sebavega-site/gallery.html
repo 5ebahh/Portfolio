@@ -63,7 +63,7 @@
           <!-- DRAFT: remove this stamp once real photos are in. -->
           <span class="gal-draft">Draft: Placeholder Images</span></p>
         <h1>Through the Loupe.</h1>
-        <p class="lead">Flip through the pages, or jump to a chapter from the contents. <span class="gal-hint-fine">Hover a photo to look closer, and click to open it.</span><span class="gal-hint-touch">Swipe to turn pages, press and hold a photo to look closer, and tap to open it.</span></p>
+        <p class="lead">Flip through the pages, or jump to a chapter from the contents. <span class="gal-hint-fine">Click a page or use the arrow keys to turn it. Hover a photo to look closer, and click to open it.</span><span class="gal-hint-touch">Swipe to turn pages, press and hold a photo to look closer, and tap to open it.</span></p>
       </header>
 
       <!-- The scrapbook. The book art is a strip of nine pixel frames
@@ -71,17 +71,19 @@
            frames 2-9 turn a page. gallery.js fills the two pages from
            assets/gallery/photos.js and plays the frames on each turn. -->
       <section class="sb" aria-label="Photo scrapbook">
-        <div class="bk-view">
-          <div class="bk">
-            <div class="bk-page bk-left"></div>
-            <div class="bk-page bk-right"></div>
+        <div class="bk-wrap">
+          <div class="bk-view">
+            <div class="bk">
+              <div class="bk-page bk-left"></div>
+              <div class="bk-page bk-right"></div>
+            </div>
           </div>
-        </div>
-        <div class="sb-controls">
+          <!-- Page turns: the book's outer edges are the buttons. They show
+               an arrow only on hover or keyboard focus. -->
           <button type="button" class="sb-btn sb-prev" aria-label="Previous page"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 1h1v1H5zM4 2h1v1H4zM3 3h1v2H3zM4 5h1v1H4zM5 6h1v1H5z"/></svg></button>
-          <p class="sb-count" aria-live="polite"></p>
           <button type="button" class="sb-btn sb-next" aria-label="Next page"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h1v1H2zM3 2h1v1H3zM4 3h1v2H4zM3 5h1v1H3zM2 6h1v1H2z"/></svg></button>
         </div>
+        <p class="sb-count" aria-live="polite"></p>
         <noscript><p class="gal-noscript">The scrapbook needs JavaScript. You can also see my photos on Instagram, <a href="https://www.instagram.com/se.bas7ian/" target="_blank" rel="noopener noreferrer">@se.bas7ian</a>.</p></noscript>
       </section>
       <p class="gal-status" role="status" aria-live="polite"></p>

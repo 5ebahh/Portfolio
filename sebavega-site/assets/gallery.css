@@ -75,7 +75,7 @@
    screen pixels one art pixel takes (set by gallery.js to fit the screen).
    Positions below are in art pixels times --s. */
 .sb {
-  --s: 3;
+  --s: 1;   /* until gallery.js sizes the book */
   width: min(100% - 40px, 1320px);
   margin: clamp(24px, 3vw, 40px) auto 0;
 }
@@ -121,15 +121,54 @@
   to { opacity: 1; }
 }
 
-.sb-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 18px;
+.bk-wrap {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
 }
 
-.sb-btn,
+/* Page-turn buttons over the book's outer edges (the cover, outside the
+   writable page). Invisible until hovered or focused. */
+.sb-btn {
+  position: absolute;
+  top: calc(26px * var(--s));
+  bottom: calc(8px * var(--s));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: calc(13px * var(--s));
+  padding: 0;
+  color: #fffdf6;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.sb-prev { left: 0; }
+.sb-next { right: 0; }
+.sb-btn:disabled { visibility: hidden; }
+
+.sb-btn svg {
+  width: clamp(16px, calc(7px * var(--s)), 30px);
+  height: auto;
+  fill: currentColor;
+  opacity: 0;
+  filter: drop-shadow(2px 2px 0 #24140f);
+}
+
+.sb-btn:hover svg,
+.sb-btn:focus-visible svg { opacity: 1; }
+
+/* Phones: one page shows at a time, so the buttons sit just outside it. */
+.sb[data-layout="single"] .sb-btn { top: 0; bottom: 0; width: 20px; color: var(--ink); }
+.sb[data-layout="single"] .sb-btn svg { filter: none; }
+.sb[data-layout="single"] .sb-prev { left: -20px; }
+.sb[data-layout="single"] .sb-next { right: -20px; }
+
+/* Clicking an empty part of a page turns it (desktop spreads). */
+.sb[data-layout="spread"] .bk-page { cursor: pointer; }
+.sb[data-layout="spread"] .bk-page :is(button, a) { cursor: pointer; }
+
 .gal-viewer button {
   display: grid;
   place-items: center;
@@ -142,20 +181,19 @@
   cursor: pointer;
 }
 
-.sb-btn:disabled { opacity: .35; cursor: default; }
-
-.sb-btn svg,
 .gal-viewer button svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
 }
 
+/* The page count is read out to screen readers only. */
 .sb-count {
-  min-width: 15ch;
-  margin: 0;
-  font: 400 17px/1 var(--gal-pixel);
-  text-align: center;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .sb-btn:focus-visible,
