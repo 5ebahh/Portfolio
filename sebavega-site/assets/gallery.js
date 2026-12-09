@@ -1,273 +1,400 @@
 /* =====================================================================
    GALLERY.JS — the photography page (gallery.html)
-   Reads the photo list from assets/gallery/photos.js (built by
-   tools/build-gallery.py) and draws:
-     1. the photos on alternating banks of a pixel river, By Date (with
-        month signposts) or By Color (the water takes their colors)
-     2. the pixel magnifying glass (hover on desktop, press and hold on touch)
-     3. the photo viewer (click or tap a photo; arrows, swipe, Esc)
+   Builds a pixel scrapbook from assets/gallery/photos.js (made by
+   tools/build-gallery.py):
+     1. groups photos into chapters (by "chapter" in captions.json, or by
+        shoot) and lays them out a few to a page, with tape or photo
+        corners, a caption, and a sticker or two in the gaps
+     2. turns the pages with StPageFlip (assets/page-flip.browser.js, MIT):
+        two-page spreads on desktop, one page on phones
+     3. the pixel magnifying glass (hover, or press and hold on touch)
+     4. the photo viewer (click or tap a photo; arrows, swipe, Esc)
+   Page positions are in cqw: 1 = 1% of the page's width.
    ===================================================================== */
 (() => {
-  const photos = window.GALLERY_PHOTOS || [];
-  const track = document.querySelector('.gal-track');
-  if (!track || !photos.length) return;
+  const photos = [...(window.GALLERY_PHOTOS || [])].sort((a, b) => a.date.localeCompare(b.date));
+  const root = document.querySelector('.sb');
+  if (!root || !photos.length || !window.St?.PageFlip) return;
 
-  const page = document.body;
+  const stage = root.querySelector('.sb-stage');
+  const prevBtn = root.querySelector('.sb-prev');
+  const nextBtn = root.querySelector('.sb-next');
+  const count = root.querySelector('.sb-count');
+  const header = document.querySelector('.site-header');
+  const status = document.querySelector('.gal-status');
   const loupe = document.querySelector('.gal-loupe');
   const lens = loupe.querySelector('.gal-lens');
   const viewer = document.querySelector('.gal-viewer');
-  const status = document.querySelector('.gal-status');
-  const toggles = [...document.querySelectorAll('.gal-toggle button')];
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
+  const RATIO = 0.72;            // page width ÷ height
+  const PAGE_H = 100 / RATIO;    // page height in cqw
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
-  const monthOf = (p) => p.date.slice(0, 7);
-  const monthLabel = (key) => {
-    const [y, m] = key.split('-');
-    return `${MONTHS[+m - 1].slice(0, 3)} ${y}`;
-  };
-  const longDate = (p) => {
-    const [y, m] = p.date.split('-');
-    return `${MONTHS[+m - 1]} ${y}`;
-  };
+  const longDate = (p) => `${MONTHS[+p.date.slice(5, 7) - 1]} ${p.date.slice(0, 4)}`;
+  const shortDate = (p) => `${MONTHS[+p.date.slice(5, 7) - 1].slice(0, 3)} ${+p.date.slice(8, 10)}`;
+  const byId = new Map(photos.map((p) => [p.id, p]));
 
-  /* ---------- 1. Build the photo buttons once ---------- */
-  const byDate = [...photos].sort((a, b) => a.date.localeCompare(b.date));
-  const byColor = [...photos].sort((a, b) => a.hue - b.hue);
-  const items = new Map();
-  const canvas = track.querySelector('.gal-river');
+  /* ---------- Pixel stickers ----------
+     Each is drawn from a little grid: one letter per pixel. */
+  const INK = {
+    k: '#39434a', y: '#f2c14e', o: '#e2662f', r: '#d9544d', p: '#f2a3b3',
+    w: '#fffdf6', g: '#4f9a4b', b: '#376399', l: '#8fb8de', n: '#8a5a2b',
+  };
+  const STICKERS = {
+    star: ['.....k.....', '....kyk....', '....kyk....', 'kkkkyyykkkk', 'kyyyyyyyyyk', '.kyyyyyyyk.',
+      '..kyyyyyk..', '..kyykyyk..', '.kyyk.kyyk.', '.kyk...kyk.', '.kk.....kk.'],
+    heart: ['.kk...kk.', 'krrk.krrk', 'krwrkrrrk', 'krrrrrrrk', '.krrrrrk.', '..krrrk..', '...krk...', '....k....'],
+    camera: ['...kkkk.....', 'kkkllllkkkkk', 'kbbbkkkkbbwk', 'kbbkllllkbbk', 'kbbklwllkbbk',
+      'kbbkllllkbbk', 'kbbbkkkkbbbk', 'kkkkkkkkkkkk'],
+    sun: ['.....o.....', '.o...o...o.', '..o.yyy.o..', '...yyyyy...', '..yywyyyy..', 'ooyyyyyyyoo',
+      '..yyyyyyy..', '...yyyyy...', '..o.yyy.o..', '.o...o...o.', '.....o.....'],
+    flower: ['..kkkkk..', '.kpppppk.', 'kppkkkppk', 'kppkykppk', 'kppkkkppk', '.kpppppk.', '..kkkkk..',
+      '....g....', '..ggg.gg.', '....g....'],
+    wow: ['.kkkkkkkk.', 'kwwwwwwwwk', 'kwwwkkwwwk', 'kwwwkkwwwk', 'kwwwkkwwwk', 'kwwwwwwwwk', 'kwwwkkwwwk',
+      '.kkkkkkkk.', '..kwk.....', '..kk......'],
+    leaf: ['......kk', '....kkgk', '..kkgggk', '.kgggggk', '.kggggk.', 'kgggkk..', 'kgkk....', 'kk......'],
+  };
+  const stickerSvg = (name) => {
+    const rows = STICKERS[name];
+    const w = rows[0].length;
+    let rects = '';
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (INK[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${INK[ch]}"/>`;
+    }));
+    return `<svg viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${rects}</svg>`;
+  };
+  const STICKER_ORDER = ['star', 'camera', 'heart', 'sun', 'flower', 'wow', 'leaf'];
+  const TAPES = ['#f2c14ecc', '#8fb8decc', '#f2a3b3cc', '#a7cf8fcc'];
+  const TILTS = [-3, 2.2, -1.4, 3, -2.2, 1.2];
+  const squiggle = '<svg viewBox="0 0 40 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h3v1H0zM3 1h3v1H3zM6 2h3v1H6zM9 3h3v1H9zM12 2h3v1h-3zM15 1h3v1h-3zM18 2h3v1h-3zM21 3h3v1h-3zM24 2h3v1h-3zM27 1h3v1h-3zM30 2h3v1h-3zM33 3h3v1h-3zM36 2h3v1h-3z"/></svg>';
 
-  photos.forEach((p) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'gal-item';
-    btn.dataset.id = p.id;
-    btn.style.setProperty('--swatch', p.colors[0]);
-    btn.setAttribute('aria-label', `${p.title}, ${longDate(p)}${p.place ? `, ${p.place}` : ''}. Open photo.`);
-    const img = document.createElement('img');
-    img.src = p.thumb;
-    img.alt = '';
-    img.width = p.w;
-    img.height = p.h;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    const sign = document.createElement('span');
-    sign.className = 'gal-sign';
-    sign.setAttribute('aria-hidden', 'true');
-    btn.append(img, sign);
-    items.set(p.id, btn);
-    track.append(btn);
+  /* ---------- 1. Chapters and page layout ---------- */
+  const chapters = [];
+  photos.forEach((p, i) => {
+    const prev = photos[i - 1];
+    const days = prev ? (new Date(p.date) - new Date(prev.date)) / 864e5 : Infinity;
+    const same = prev && (p.chapter ? p.chapter === prev.chapter : !prev.chapter && days <= 14);
+    if (!same) chapters.push({ title: p.chapter || p.place || longDate(p), photos: [] });
+    chapters[chapters.length - 1].photos.push(p);
+  });
+  chapters.forEach((c) => {
+    const a = longDate(c.photos[0]);
+    const b = longDate(c.photos[c.photos.length - 1]);
+    c.dates = a === b ? a : `${a} – ${b}`;
   });
 
-  let view = 'date';
-  let order = byDate;
-  let river = [];   // the river's path, worked out by layout()
+  const size = (p) => {
+    const ratio = p.w / p.h;
+    const w = ratio > 1.15 ? 52 : ratio < 0.87 ? 37 : 43;
+    return { w, h: (w - 3.2) / ratio + 1.6 + 7 };   // print border + caption strip
+  };
 
-  /* Place the photos on alternating banks and plan the river between them. */
-  function layout() {
-    const W = track.clientWidth;
-    const phone = W < 600;
-    const landscapeW = W * (phone ? 0.62 : 0.44);
-    const portraitW = W * (phone ? 0.5 : 0.3);
-    const maxH = innerHeight * 0.72;
-    const gap = phone ? 30 : 56;
-    let y = phone ? 40 : 70;
-    let lastMonth = '';
-    river = [{ x: W / 2, y: 0 }];
+  // Lay photos down each page in a loose zigzag. A new chapter starts
+  // partway down a page when there's room for its heading and first photo;
+  // otherwise it (or the next photo) starts a fresh page. Max three photos.
+  const HEAD_H = 22;
+  const BOTTOM = PAGE_H - 11;
+  const pages = [{ type: 'cover' }, { type: 'contents' }];
+  let page = null;
+  let n = 0;   // running photo count, for variety
 
-    // Sizes first, so each photo knows whether the next one fits beside it.
-    const sizes = order.map((p) => {
-      const ratio = p.w / p.h;
-      let w = ratio >= 1 ? landscapeW : portraitW;
-      let h = w / ratio;
-      if (h > maxH) { h = maxH; w = h * ratio; }
-      return { w, h };
+  const newPage = () => {
+    page = { type: 'photos', items: [], heads: [], prev: null, cursor: 10, bottom: 10, flip: pages.length % 2 };
+    pages.push(page);
+  };
+
+  chapters.forEach((chapter) => {
+    chapter.photos.forEach((p, k) => {
+      const s = size(p);
+      const needsHead = k === 0;
+      const spotOn = () => {
+        if (needsHead) {
+          const headY = page.items.length ? page.bottom + 5 : 8;
+          return { headY, y: headY + HEAD_H };
+        }
+        const last = page.prev;
+        if (!last) return { y: page.cursor };
+        const besides = last.w + s.w <= 92;
+        return { y: last.y + last.h * (besides ? 0.56 : 1) + 4 };
+      };
+      let spot = page && page.items.length < 3 ? spotOn() : null;
+      if (!spot || spot.y + s.h > BOTTOM) {
+        newPage();
+        spot = spotOn();
+      }
+      if (needsHead) {
+        page.heads.push({ chapter, y: spot.headY });
+        page.prev = null;
+        chapter.page = pages.length - 1;
+      }
+      const left = (page.items.length + page.flip) % 2 === 0;
+      const nudge = (n * 5) % 7;
+      const item = {
+        p, ...s, y: spot.y,
+        x: left ? 7 + nudge : 100 - 7 - s.w - nudge,
+        tilt: TILTS[n % TILTS.length],
+        tape: n % 3 !== 1 ? TAPES[n % TAPES.length] : null,
+      };
+      page.items.push(item);
+      page.prev = item;
+      page.bottom = Math.max(page.bottom, item.y + item.h);
+      n += 1;
     });
-
-    order.forEach((p, i) => {
-      const el = items.get(p.id);
-      const { w, h } = sizes[i];
-      const left = i % 2 === 0;
-      // A little wander so the banks don't look ruled.
-      const wander = ((i * 37) % 7) / 6 * W * (phone ? 0.02 : 0.05);
-      const x = left ? wander : W - w - wander;
-
-      const sign = el.querySelector('.gal-sign');
-      const month = monthOf(p);
-      sign.textContent = month !== lastMonth ? monthLabel(month) : '';
-      sign.hidden = month === lastMonth;
-      lastMonth = month;
-
-      track.append(el); // page order = river order, so Tab follows the river
-      el.classList.toggle('is-left', left);
-      el.classList.toggle('is-right', !left);
-      el.style.width = `${w}px`;
-      el.style.height = `${h}px`;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-
-      // The river runs along the open bank, opposite this photo.
-      const edge = left ? x + w : x;
-      const free = left ? (edge + W) / 2 : edge / 2;
-      river.push({ x: free, y: y + h * 0.5, color: p.colors[0] });
-
-      // Tuck the next photo up beside this one only if both fit across.
-      const next = sizes[i + 1];
-      const fits = next && w + next.w + W * 0.12 <= W;
-      y += h * (fits ? 0.7 : 1) + gap;
-    });
-    const last = order.length ? items.get(order[order.length - 1].id) : null;
-    const height = last ? last.offsetTop + last.offsetHeight + gap * 2 : 400;
-    river.push({ x: W / 2, y: height });
-    track.style.height = `${height}px`;
-    track.dataset.view = view;
-    drawRiver();
-  }
-
-  /* ---------- The pixel river ---------- */
-  // Each layer is drawn small and then blown up with crisp pixels.
-  function drawRiver() {
-    const W = track.clientWidth;
-    const H = track.offsetHeight;
-    const phone = W < 600;
-    const px = phone ? 4 : 6;                      // size of one river pixel
-    const cw = Math.ceil(W / px);
-    const ch = Math.ceil(H / px);
-    canvas.width = cw;
-    canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, cw, ch);
-
-    // Smooth curve through the planned points (Catmull-Rom).
-    const pts = river.map((p) => ({ x: p.x / px, y: p.y / px }));
-    const path = new Path2D();
-    path.moveTo(pts[0].x, pts[0].y);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[i + 2] || p2;
-      path.bezierCurveTo(
-        p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
-        p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
-        p2.x, p2.y);
+  });
+  // Balance each page: a lone photo becomes a bigger, centered feature;
+  // other pages without a heading sit in the middle of the page.
+  pages.forEach((pg) => {
+    if (pg.type !== 'photos' || pg.heads.length) return;
+    if (pg.items.length === 1) {
+      const it = pg.items[0];
+      const ratio = it.p.w / it.p.h;
+      it.w = Math.min(it.w * 1.3, ratio < 0.87 ? 50 : 68);
+      it.h = (it.w - 3.2) / ratio + 1.6 + 7;
+      it.x = (100 - it.w) / 2 + (it.tilt > 0 ? 3 : -3);
+      it.y = Math.max(10, (PAGE_H - it.h) / 2 - 6);
+      pg.bottom = it.y + it.h;
+      return;
     }
+    const shift = Math.max(0, (BOTTOM - pg.bottom) / 2);
+    pg.items.forEach((it) => { it.y += shift; });
+    pg.bottom += shift;
+  });
 
-    const width = (phone ? 34 : 70) / px;
-    let deep = '#5b93c4';
-    if (view === 'color') {
-      // The water carries each photo's color past it.
-      deep = ctx.createLinearGradient(0, 0, 0, ch);
-      river.slice(1, -1).forEach((p) => {
-        deep.addColorStop(Math.min(Math.max(p.y / H, 0), 1), p.color);
+  // Spreads need an even number of inside pages (everything but the covers).
+  if ((pages.length - 1) % 2) pages.push({ type: 'notes' });
+  pages.push({ type: 'back' });
+
+  // Stickers go in open spots that don't cover a photo or heading.
+  const SPOTS = [[76, 9, 13], [80, 117, 12], [7, 119, 11], [8, 8, 12], [82, 64, 10], [6, 70, 10], [44, 122, 10], [70, 34, 11], [40, 6, 10]];
+  const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  pages.forEach((page, i) => {
+    if (page.type !== 'photos' && page.type !== 'notes') return;
+    const taken = (page.items || []).map((it) => ({ x: it.x - 2, y: it.y - 4, w: it.w + 4, h: it.h + 6 }));
+    (page.heads || []).forEach((hd) => taken.push({ x: 5, y: hd.y - 2, w: 90, h: HEAD_H }));
+    page.stickers = [];
+    const want = page.type === 'notes' || page.items.length === 1 ? 3 : 1 + (i % 2);
+    for (const [x, y, w] of SPOTS) {
+      const box = { x, y, w, h: w };
+      if (taken.some((t) => overlaps(t, box))) continue;
+      page.stickers.push({ x, y, w, name: STICKER_ORDER[(i + page.stickers.length * 3) % STICKER_ORDER.length] });
+      taken.push(box);
+      if (page.stickers.length >= want) break;
+    }
+  });
+
+  const pageOf = new Map();
+  pages.forEach((page, i) => (page.items || []).forEach((it) => pageOf.set(it.p.id, i)));
+  const readingOrder = pages.flatMap((page) => (page.items || []).map((it) => it.p));
+
+  /* ---------- Draw one page ---------- */
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  function drawPage(page, i) {
+    const el = document.createElement('div');
+    el.className = `sb-page ${i % 2 ? 'is-left' : 'is-right'}`;
+    let html = '';
+    if (page.type === 'cover' || page.type === 'back') {
+      el.classList.add('sb-cover', page.type === 'back' ? 'sb-back' : 'sb-front');
+      el.dataset.density = 'hard';
+      const loupeArt = document.querySelector('.gal-loupe-frame')?.outerHTML || '';
+      html = page.type === 'cover'
+        ? `<div class="sb-cover-label"><span class="sb-sticker">${stickerSvg('star')}</span><h2>Through the Loupe.</h2><p>Photographs, ${esc(photos[0].date.slice(0, 4))}–${esc(photos[photos.length - 1].date.slice(0, 4))}</p></div>
+           <div class="sb-cover-loupe" aria-hidden="true">${loupeArt}</div>`
+        : '<p>Sebastian Vega</p>';
+    } else if (page.type === 'contents') {
+      html = `<div class="sb-contents"><h2>Contents</h2><ol>${chapters.map((c) =>
+        `<li><button type="button" class="sb-link" data-page="${c.page}"><span>${esc(c.title)}</span><span>${c.page}</span></button></li>`).join('')}</ol>
+        <h3>By Color</h3><ul class="sb-swatches">${[...photos].sort((a, b) => a.hue - b.hue).map((p) =>
+        `<li><button type="button" class="sb-swatch" data-photo="${esc(p.id)}" style="--swatch:${p.colors[0]}" aria-label="${esc(p.title)}, page ${pageOf.get(p.id)}"></button></li>`).join('')}</ul></div>`;
+    } else if (page.type === 'notes') {
+      html = '<p class="sb-notes">More pages soon.</p>';
+    } else {
+      page.heads.forEach((hd) => {
+        html += `<header class="sb-head" style="top:${hd.y}cqw"><h2>${esc(hd.chapter.title)}</h2><p>${esc(hd.chapter.dates)}</p>${squiggle}</header>`;
+      });
+      page.items.forEach((it) => {
+        const p = it.p;
+        const label = `${p.title}, ${longDate(p)}${p.place ? `, ${p.place}` : ''}. Open photo.`;
+        html += `<button type="button" class="sb-photo" data-photo="${esc(p.id)}" aria-label="${esc(label)}"
+          style="left:${it.x}cqw;top:${it.y}cqw;width:${it.w}cqw;--tilt:${it.tilt}deg;--swatch:${p.colors[0]}">
+          <img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" draggable="false">
+          <span class="sb-cap">${esc(p.place || p.title)} · ${esc(shortDate(p))}</span>
+          ${it.tape ? `<span class="sb-tape" style="--tape:${it.tape};--tape-tilt:${-it.tilt * 1.4}deg"></span>` : '<span class="sb-corners"></span>'}
+        </button>`;
       });
     }
-
-    const layer = (style, lineWidth, opts = {}) => {
-      const off = document.createElement('canvas');
-      off.width = cw;
-      off.height = ch;
-      const o = off.getContext('2d');
-      o.lineCap = 'round';
-      o.lineJoin = 'round';
-      o.strokeStyle = style;
-      o.lineWidth = lineWidth;
-      if (opts.dash) o.setLineDash(opts.dash);
-      if (opts.shift) o.translate(opts.shift, 0);
-      o.stroke(path);
-      // Snap every pixel to fully on or off, so the edges stay pixel-crisp.
-      const img = o.getImageData(0, 0, cw, ch);
-      const d = img.data;
-      for (let k = 3; k < d.length; k += 4) d[k] = d[k] > 110 ? (opts.alpha || 255) : 0;
-      o.putImageData(img, 0, 0);
-      ctx.drawImage(off, 0, 0);
-    };
-
-    layer('#e9dcb5', width + 4);                      // sandy bank
-    layer('#d6c391', width + 1.5);                    // wet edge
-    layer(deep, width);                               // water
-    if (view === 'color') layer('#ffffff', width * 0.55, { alpha: 70 }); // lighter middle
-    else layer('#9cc8e8', width * 0.55);
-    layer('#ffffff', 1, { dash: [3, 9], shift: -width * 0.18, alpha: 200 }); // ripples
-  }
-
-  /* Switch views: every visible photo slides to its new spot, and the
-     river fades out and flows back in its new colors. */
-  function setView(next) {
-    if (next === view) return;
-    const animate = !reduceMotion.matches;
-    const before = new Map();
-    if (animate) items.forEach((el, id) => before.set(id, el.getBoundingClientRect()));
-
-    view = next;
-    order = next === 'color' ? byColor : byDate;
-    toggles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-    status.textContent = view === 'color' ? 'Photos sorted by color.' : 'Photos sorted by date.';
-
-    if (!animate) { layout(); return; }
-    canvas.classList.add('is-fading');
-    layout();
-    setTimeout(() => canvas.classList.remove('is-fading'), 360);
-
-    const vh = innerHeight;
-    const onScreen = (r) => r.bottom > -60 && r.top < vh + 60;
-    items.forEach((el, id) => {
-      const a = before.get(id);
-      const b = el.getBoundingClientRect();
-      if (!onScreen(a) && !onScreen(b)) return;
-      const dx = a.left - b.left;
-      const dy = a.top - b.top;
-      el.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${a.width / b.width}, ${a.height / b.height})`, transformOrigin: '0 0' },
-        { transform: 'none', transformOrigin: '0 0' },
-      ], { duration: 760, easing: 'cubic-bezier(.2, .8, .2, 1)', delay: Math.min(Math.abs(dy) / 20, 180) });
+    (page.stickers || []).forEach((s, k) => {
+      html += `<span class="sb-sticker" style="left:${s.x}cqw;top:${s.y}cqw;width:${s.w}cqw;--tilt:${(k % 2 ? 8 : -10) + i}deg">${stickerSvg(s.name)}</span>`;
     });
+    if (i > 0 && i < pages.length - 1) html += `<span class="sb-folio" aria-hidden="true">${i}</span>`;
+    el.innerHTML = html;
+    return el;
   }
 
-  toggles.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
-  layout();
+  /* ---------- 2. The book ---------- */
+  let book = null;
+  let pageEls = [];
+  const TOTAL = pages.length;
 
-  let resizeTimer;
-  let lastW = track.clientWidth;
-  addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (track.clientWidth !== lastW) { lastW = track.clientWidth; layout(); }
-    }, 120);
+  function fitStage() {
+    const controls = root.querySelector('.sb-controls').offsetHeight || 56;
+    const availH = Math.max(300, innerHeight - header.offsetHeight - controls - 56);
+    const availW = root.clientWidth;
+    const spread = innerWidth >= 700 && availW >= 660;
+    const width = Math.floor(Math.min(availW, availH * RATIO * (spread ? 2 : 1)));
+    stage.style.width = `${width}px`;
+    root.dataset.layout = spread ? 'spread' : 'single';
+    return spread;
+  }
+
+  function label(i) {
+    if (i <= 0) return 'Cover';
+    if (i >= TOTAL - 1) return 'Back Cover';
+    if (book.getOrientation() === 'landscape') return `Pages ${i}–${Math.min(i + 1, TOTAL - 2)}`;
+    return `Page ${i}`;
+  }
+
+  function refreshUi() {
+    const i = book.getCurrentPageIndex();
+    root.dataset.at = i <= 0 ? 'start' : i >= TOTAL - 1 ? 'end' : 'middle';
+    count.textContent = label(i);
+    prevBtn.disabled = i <= 0;
+    nextBtn.disabled = i >= TOTAL - 1;
+  }
+
+  const next = () => (reduced.matches ? book.turnToNextPage() : book.flipNext());
+  const prev = () => (reduced.matches ? book.turnToPrevPage() : book.flipPrev());
+  const goTo = (i) => {
+    if (reduced.matches) { book.turnToPage(i); refreshUi(); } else book.flip(i);
+  };
+
+  function build() {
+    const spread = fitStage();
+    const start = book ? book.getCurrentPageIndex() : 0;
+    if (book) book.destroy();
+    stage.innerHTML = '';
+    const bookEl = document.createElement('div');
+    bookEl.className = 'sb-book';
+    stage.append(bookEl);
+    pageEls = pages.map((page, i) => drawPage(page, i));
+    pageEls.forEach((el) => bookEl.append(el));
+
+    book = new window.St.PageFlip(bookEl, {
+      width: 720,
+      height: Math.round(720 / RATIO),
+      size: 'stretch',
+      minWidth: 280,
+      maxWidth: 1200,
+      minHeight: 200,
+      maxHeight: 2000,
+      showCover: true,
+      usePortrait: true,
+      autoSize: true,
+      drawShadow: true,
+      maxShadowOpacity: 0.35,
+      flippingTime: reduced.matches ? 1 : 800,
+      showPageCorners: !reduced.matches,
+      useMouseEvents: !reduced.matches,
+      mobileScrollSupport: true,
+      swipeDistance: 30,
+      startPage: start,
+    });
+    bookEl.style.minWidth = '0';
+    book.loadFromHTML(pageEls);
+    if (!spread && book.getOrientation() === 'landscape') book.update();
+    root.scrapbook = book;   // handy in the browser console
+    book.on('flip', refreshUi);
+    book.on('changeOrientation', refreshUi);
+    book.on('changeState', (e) => {
+      if (e.data === 'flipping') { root.dataset.at = 'middle'; hideLoupe(); }
+    });
+    refreshUi();
+  }
+
+  prevBtn.addEventListener('click', () => book && prev());
+  nextBtn.addEventListener('click', () => book && next());
+
+  // Contents links and the color index.
+  stage.addEventListener('click', (e) => {
+    const link = e.target.closest('.sb-link');
+    const swatch = e.target.closest('.sb-swatch');
+    if (link) {
+      goTo(+link.dataset.page);
+      status.textContent = `Turned to page ${link.dataset.page}.`;
+    } else if (swatch) {
+      const id = swatch.dataset.photo;
+      goTo(pageOf.get(id));
+      setTimeout(() => {
+        const found = stage.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`);
+        if (!found) return;
+        found.classList.remove('is-found');
+        void found.offsetWidth;
+        found.classList.add('is-found');
+      }, reduced.matches ? 50 : 850);
+      status.textContent = `Turned to page ${pageOf.get(id)}.`;
+    }
   });
 
-  let suppressClick = false;
+  // Reduced motion: click either half or swipe to change page instantly.
+  stage.addEventListener('click', (e) => {
+    if (!reduced.matches || !book || e.target.closest('button')) return;
+    const r = stage.getBoundingClientRect();
+    (e.clientX - r.left < r.width / 2 ? prev : next)();
+  });
 
-  /* ---------- 2. The magnifying glass ---------- */
+  let visible = false;
+  new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= 0.4; },
+    { threshold: [0, 0.4, 1] }).observe(stage);
+  document.addEventListener('keydown', (e) => {
+    if (!book || !visible || viewer.open) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    if (!book) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const was = root.dataset.layout === 'spread';
+      const spread = fitStage();
+      if (spread !== was) build();
+      else { book.update(); refreshUi(); }
+    }, 100);
+  });
+  reduced.addEventListener('change', () => { if (book) build(); });
+
+  /* ---------- 3. The magnifying glass ---------- */
   let loupeItem = null;
-  const zoom = () => parseFloat(getComputedStyle(page).getPropertyValue('--gal-zoom')) || 2.6;
+  const zoom = () => parseFloat(getComputedStyle(document.body).getPropertyValue('--gal-zoom')) || 2.6;
 
   function showLoupe(item, x, y, lift = 0) {
-    const p = photos.find((ph) => ph.id === item.dataset.id);
+    const p = byId.get(item.dataset.photo);
+    const img = item.querySelector('img');
     if (loupeItem !== item) {
       loupeItem = item;
       lens.style.backgroundImage = `url("${p.thumb}"), url("${p.full}")`;
-      // Swap to the sharp full-size file as soon as it has loaded.
       const full = new Image();
       full.onload = () => { if (loupeItem === item) lens.style.backgroundImage = `url("${p.full}")`; };
       full.src = p.full;
     }
-    const r = item.getBoundingClientRect();
-    const size = loupe.offsetWidth;
-    const lensSize = lens.offsetWidth;
-    const lensCenter = size * (10 / 24);
-    // Where the photo is drawn inside its frame (it is cropped to fill).
-    const scale = Math.max(r.width / p.w, r.height / p.h);
-    const drawnW = p.w * scale;
-    const drawnH = p.h * scale;
-    const offX = (r.width - drawnW) / 2;
-    const offY = (r.height - drawnH) / 2;
-    const fx = Math.min(Math.max(x, r.left), r.right) - r.left - offX;
-    const fy = Math.min(Math.max(y, r.top), r.bottom) - r.top - offY;
+    // Photos are tilted a little; work in the photo's own (unrotated) frame.
+    const r = img.getBoundingClientRect();
+    const w = img.offsetWidth;
+    const h = img.offsetHeight;
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const a = -(parseFloat(item.style.getPropertyValue('--tilt')) || 0) * Math.PI / 180;
+    const dx = x - cx;
+    const dy = y - cy;
+    const fx = Math.min(Math.max(dx * Math.cos(a) - dy * Math.sin(a) + w / 2, 0), w);
+    const fy = Math.min(Math.max(dx * Math.sin(a) + dy * Math.cos(a) + h / 2, 0), h);
     const z = zoom();
-    lens.style.backgroundSize = `${drawnW * z}px ${drawnH * z}px`;
+    const lensSize = lens.offsetWidth;
+    const lensCenter = loupe.offsetWidth * (10 / 24);
+    lens.style.backgroundSize = `${w * z}px ${h * z}px`;
     lens.style.backgroundPosition = `${lensSize / 2 - fx * z}px ${lensSize / 2 - fy * z}px`;
     loupe.style.transform = `translate3d(${x - lensCenter}px, ${y - lensCenter - lift}px, 0)`;
     loupe.classList.add('is-on');
@@ -278,29 +405,32 @@
     loupeItem = null;
   }
 
-  // Desktop: the glass follows the mouse over a photo.
-  track.addEventListener('pointermove', (e) => {
+  build();
+
+  let mouse = null;
+  stage.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !finePointer.matches) return;
     mouse = { x: e.clientX, y: e.clientY };
-    const item = e.target.closest('.gal-item');
+    const item = e.buttons ? null : e.target.closest('.sb-photo');
     if (item) showLoupe(item, e.clientX, e.clientY);
     else hideLoupe();
   });
-  track.addEventListener('pointerleave', () => { mouse = null; hideLoupe(); });
-  // Keep the glass on the photo under the mouse while the page scrolls.
-  let mouse = null;
+  stage.addEventListener('pointerleave', () => { mouse = null; hideLoupe(); });
   addEventListener('scroll', () => {
     if (!mouse || !loupe.classList.contains('is-on')) return;
-    const item = document.elementFromPoint(mouse.x, mouse.y)?.closest('.gal-item');
+    const item = document.elementFromPoint(mouse.x, mouse.y)?.closest('.sb-photo');
     if (item) showLoupe(item, mouse.x, mouse.y);
     else hideLoupe();
   }, { passive: true });
-  if (finePointer.matches) track.classList.add('has-loupe');
+  if (finePointer.matches) root.classList.add('has-loupe');
 
   // Touch: press and hold a photo; the glass appears above your finger.
+  // Listeners sit on the stage in the capture phase so a held finger never
+  // reaches the page-turning code.
   let hold = null;
-  track.addEventListener('touchstart', (e) => {
-    const item = e.target.closest('.gal-item');
+  let suppressClick = false;
+  stage.addEventListener('touchstart', (e) => {
+    const item = e.target.closest('.sb-photo');
     if (!item || e.touches.length > 1) return;
     const t = e.touches[0];
     hold = { item, x: t.clientX, y: t.clientY, on: false };
@@ -309,49 +439,44 @@
       navigator.vibrate?.(8);
       showLoupe(item, hold.x, hold.y, loupe.offsetWidth * 0.55);
     }, 360);
-  }, { passive: true });
+  }, { passive: true, capture: true });
 
-  track.addEventListener('touchmove', (e) => {
+  stage.addEventListener('touchmove', (e) => {
     if (!hold) return;
     const t = e.touches[0];
     if (!hold.on) {
-      if (Math.hypot(t.clientX - hold.x, t.clientY - hold.y) > 10) {
-        clearTimeout(hold.timer);
-        hold = null;
-      }
+      if (Math.hypot(t.clientX - hold.x, t.clientY - hold.y) > 10) { clearTimeout(hold.timer); hold = null; }
       return;
     }
-    e.preventDefault(); // keep the page still while looking through the glass
-    const under = document.elementFromPoint(t.clientX, t.clientY)?.closest('.gal-item');
+    e.preventDefault();
+    e.stopPropagation();
+    const under = document.elementFromPoint(t.clientX, t.clientY)?.closest('.sb-photo');
     if (under) hold.item = under;
     showLoupe(hold.item, t.clientX, t.clientY, loupe.offsetWidth * 0.55);
-  }, { passive: false });
+  }, { passive: false, capture: true });
 
-  const endHold = () => {
+  const endHold = (e) => {
     if (!hold) return;
     clearTimeout(hold.timer);
-    if (hold.on) suppressClick = true;
+    if (hold.on) { suppressClick = true; e.stopPropagation(); }
     hold = null;
     hideLoupe();
   };
-  track.addEventListener('touchend', endHold);
-  track.addEventListener('touchcancel', endHold);
-  track.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.gal-item')) e.preventDefault();
-  });
+  stage.addEventListener('touchend', endHold, { capture: true });
+  stage.addEventListener('touchcancel', endHold, { capture: true });
+  stage.addEventListener('contextmenu', (e) => { if (e.target.closest('.sb-photo')) e.preventDefault(); });
 
-  /* ---------- 3. The photo viewer ---------- */
+  /* ---------- 4. The photo viewer ---------- */
   const vImg = viewer.querySelector('.gal-viewer-frame img');
   const vTitle = viewer.querySelector('#gal-viewer-title');
   const vMeta = viewer.querySelector('.gal-viewer-meta');
   const vSwatches = viewer.querySelector('.gal-swatches');
   const vCount = viewer.querySelector('.gal-count');
   let current = 0;
-  let opener = null;
 
   function show(i) {
-    current = (i + order.length) % order.length;
-    const p = order[current];
+    current = (i + readingOrder.length) % readingOrder.length;
+    const p = readingOrder[current];
     vImg.src = p.full;
     vImg.alt = p.alt;
     vImg.width = p.w;
@@ -359,18 +484,16 @@
     vTitle.textContent = p.title;
     vMeta.textContent = [longDate(p), p.place].filter(Boolean).join(' · ');
     vSwatches.innerHTML = p.colors.map((c) => `<li style="background:${c}" title="${c}"><span class="gal-status">${c}</span></li>`).join('');
-    vCount.textContent = `${String(current + 1).padStart(2, '0')} / ${String(order.length).padStart(2, '0')}`;
-    // Fetch the next photo early so stepping through feels instant.
-    new Image().src = order[(current + 1) % order.length].full;
+    vCount.textContent = `${String(current + 1).padStart(2, '0')} / ${String(readingOrder.length).padStart(2, '0')}`;
+    new Image().src = readingOrder[(current + 1) % readingOrder.length].full;
   }
 
-  track.addEventListener('click', (e) => {
+  stage.addEventListener('click', (e) => {
     if (suppressClick) { suppressClick = false; return; }
-    const item = e.target.closest('.gal-item');
+    const item = e.target.closest('.sb-photo');
     if (!item) return;
-    opener = item;
     hideLoupe();
-    show(order.findIndex((p) => p.id === item.dataset.id));
+    show(readingOrder.findIndex((p) => p.id === item.dataset.photo));
     viewer.showModal();
   });
 
@@ -382,11 +505,18 @@
     if (e.key === 'ArrowRight') show(current + 1);
     if (e.key === 'ArrowLeft') show(current - 1);
   });
+  // On close, turn the book to the photo you ended on and focus it.
   viewer.addEventListener('close', () => {
-    if (!opener) return;
-    // In case the order changed, bring the photo back into view first.
-    opener.scrollIntoView({ block: 'nearest' });
-    opener.focus({ preventScroll: true });
+    const id = readingOrder[current].id;
+    const target = pageOf.get(id);
+    const here = book.getCurrentPageIndex();
+    const onSpread = book.getOrientation() === 'landscape'
+      ? target === here || target === here + 1 || target === here - 1
+      : target === here;
+    const focus = () => stage.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    if (onSpread) { focus(); return; }
+    goTo(target);
+    setTimeout(focus, reduced.matches ? 50 : 850);
   });
 
   let swipe = null;

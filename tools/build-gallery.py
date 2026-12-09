@@ -16,7 +16,11 @@ For every .jpg / .jpeg / .png / .webp / .tif in that folder it:
 Optional captions: put a captions.json next to the photos, e.g.
     {
       "DSC_0412.jpg": {"title": "Lake Shore at Dusk", "place": "Chicago, IL",
+                       "chapter": "Summer on the Lake",
                        "alt": "Waves breaking under an orange sky"}
+"chapter" groups photos into a scrapbook section. Photos without one are
+grouped by shoot (taken within two weeks of each other) and the section
+is named after the first photo's place.
     }
 Anything missing gets a sensible default. Re-run the script whenever you
 add, remove or re-caption photos; it rebuilds everything from the folder.
@@ -111,6 +115,7 @@ def main():
             "date": when.strftime("%Y-%m-%d"),
             "title": cap.get("title", path.stem),
             "place": cap.get("place", ""),
+            "chapter": cap.get("chapter", ""),
             "alt": cap.get("alt", cap.get("title", "Photograph by Sebastian Vega")),
             "colors": colors,
             "hue": round(sort_key(hsl), 4),

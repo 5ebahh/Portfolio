@@ -8,7 +8,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2024-04-13",
   "title": "Placeholder 01",
-  "place": "Champaign, IL",
+  "place": "Urbana, IL",
+  "chapter": "Spring in Urbana",
   "alt": "Placeholder image 1: an abstract landscape",
   "colors": [
    "#fbbb87",
@@ -26,7 +27,8 @@ window.GALLERY_PHOTOS = [
   "h": 1500,
   "date": "2024-04-15",
   "title": "Placeholder 02",
-  "place": "Champaign, IL",
+  "place": "Urbana, IL",
+  "chapter": "Spring in Urbana",
   "alt": "Placeholder image 2: an abstract landscape",
   "colors": [
    "#404573",
@@ -44,7 +46,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2024-04-15",
   "title": "Placeholder 03",
-  "place": "Milwaukee, WI",
+  "place": "Urbana, IL",
+  "chapter": "Spring in Urbana",
   "alt": "Placeholder image 3: an abstract landscape",
   "colors": [
    "#325f38",
@@ -62,7 +65,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2024-07-04",
   "title": "Placeholder 05",
-  "place": "Champaign, IL",
+  "place": "Skokie, IL",
+  "chapter": "Fourth of July",
   "alt": "Placeholder image 5: an abstract landscape",
   "colors": [
    "#6e7377",
@@ -80,7 +84,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2024-07-04",
   "title": "Placeholder 06",
-  "place": "Champaign, IL",
+  "place": "Skokie, IL",
+  "chapter": "Fourth of July",
   "alt": "Placeholder image 6: an abstract landscape",
   "colors": [
    "#a05a27",
@@ -98,7 +103,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2024-07-05",
   "title": "Placeholder 04",
-  "place": "Chicago, IL",
+  "place": "Skokie, IL",
+  "chapter": "Fourth of July",
   "alt": "Placeholder image 4: an abstract landscape",
   "colors": [
    "#0a0a14",
@@ -116,7 +122,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2024-10-20",
   "title": "Placeholder 09",
-  "place": "Milwaukee, WI",
+  "place": "Allerton Park, IL",
+  "chapter": "Fall at Allerton",
   "alt": "Placeholder image 9: an abstract landscape",
   "colors": [
    "#182d1c",
@@ -135,6 +142,7 @@ window.GALLERY_PHOTOS = [
   "date": "2024-10-21",
   "title": "Placeholder 07",
   "place": "Allerton Park, IL",
+  "chapter": "Fall at Allerton",
   "alt": "Placeholder image 7: an abstract landscape",
   "colors": [
    "#0f4664",
@@ -152,7 +160,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2024-10-21",
   "title": "Placeholder 08",
-  "place": "Urbana, IL",
+  "place": "Allerton Park, IL",
+  "chapter": "Fall at Allerton",
   "alt": "Placeholder image 8: an abstract landscape",
   "colors": [
    "#783b64",
@@ -170,7 +179,8 @@ window.GALLERY_PHOTOS = [
   "h": 1800,
   "date": "2025-01-25",
   "title": "Placeholder 10",
-  "place": "Allerton Park, IL",
+  "place": "Champaign, IL",
+  "chapter": "Winter Light",
   "alt": "Placeholder image 10: an abstract landscape",
   "colors": [
    "#ef7847",
@@ -188,7 +198,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2025-01-25",
   "title": "Placeholder 12",
-  "place": "Skokie, IL",
+  "place": "Champaign, IL",
+  "chapter": "Winter Light",
   "alt": "Placeholder image 12: an abstract landscape",
   "colors": [
    "#b49fdf",
@@ -206,7 +217,8 @@ window.GALLERY_PHOTOS = [
   "h": 1800,
   "date": "2025-01-27",
   "title": "Placeholder 11",
-  "place": "Urbana, IL",
+  "place": "Champaign, IL",
+  "chapter": "Winter Light",
   "alt": "Placeholder image 11: an abstract landscape",
   "colors": [
    "#333237",
@@ -224,7 +236,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2025-05-17",
   "title": "Placeholder 13",
-  "place": "Urbana, IL",
+  "place": "Chicago, IL",
+  "chapter": "Lakefront Mornings",
   "alt": "Placeholder image 13: an abstract landscape",
   "colors": [
    "#fab27f",
@@ -242,7 +255,8 @@ window.GALLERY_PHOTOS = [
   "h": 1500,
   "date": "2025-05-17",
   "title": "Placeholder 15",
-  "place": "Champaign, IL",
+  "place": "Chicago, IL",
+  "chapter": "Lakefront Mornings",
   "alt": "Placeholder image 15: an abstract landscape",
   "colors": [
    "#a0cdec",
@@ -260,7 +274,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2025-05-18",
   "title": "Placeholder 14",
-  "place": "Skokie, IL",
+  "place": "Chicago, IL",
+  "chapter": "Lakefront Mornings",
   "alt": "Placeholder image 14: an abstract landscape",
   "colors": [
    "#474872",
@@ -278,7 +293,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2025-08-10",
   "title": "Placeholder 17",
-  "place": "Skokie, IL",
+  "place": "Starved Rock, IL",
+  "chapter": "Late Summer",
   "alt": "Placeholder image 17: an abstract landscape",
   "colors": [
    "#d3dddf",
@@ -296,7 +312,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2025-08-11",
   "title": "Placeholder 16",
-  "place": "Champaign, IL",
+  "place": "Starved Rock, IL",
+  "chapter": "Late Summer",
   "alt": "Placeholder image 16: an abstract landscape",
   "colors": [
    "#1d2044",
@@ -314,7 +331,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2025-08-11",
   "title": "Placeholder 18",
-  "place": "Milwaukee, WI",
+  "place": "Starved Rock, IL",
+  "chapter": "Late Summer",
   "alt": "Placeholder image 18: an abstract landscape",
   "colors": [
    "#ffce6b",
@@ -332,7 +350,8 @@ window.GALLERY_PHOTOS = [
   "h": 1500,
   "date": "2026-03-28",
   "title": "Placeholder 20",
-  "place": "Chicago, IL",
+  "place": "Urbana, IL",
+  "chapter": "Back on Campus",
   "alt": "Placeholder image 20: an abstract landscape",
   "colors": [
    "#783b64",
@@ -350,7 +369,8 @@ window.GALLERY_PHOTOS = [
   "h": 2000,
   "date": "2026-03-28",
   "title": "Placeholder 21",
-  "place": "Starved Rock, IL",
+  "place": "Urbana, IL",
+  "chapter": "Back on Campus",
   "alt": "Placeholder image 21: an abstract landscape",
   "colors": [
    "#182d1c",
@@ -368,7 +388,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2026-03-29",
   "title": "Placeholder 19",
-  "place": "Skokie, IL",
+  "place": "Urbana, IL",
+  "chapter": "Back on Campus",
   "alt": "Placeholder image 19: an abstract landscape",
   "colors": [
    "#0f4664",
@@ -386,7 +407,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2026-09-12",
   "title": "Placeholder 24",
-  "place": "Starved Rock, IL",
+  "place": "Milwaukee, WI",
+  "chapter": "September Walks",
   "alt": "Placeholder image 24: an abstract landscape",
   "colors": [
    "#b5a0e0",
@@ -404,7 +426,8 @@ window.GALLERY_PHOTOS = [
   "h": 1200,
   "date": "2026-09-13",
   "title": "Placeholder 22",
-  "place": "Allerton Park, IL",
+  "place": "Milwaukee, WI",
+  "chapter": "September Walks",
   "alt": "Placeholder image 22: an abstract landscape",
   "colors": [
    "#ed7345",
@@ -422,7 +445,8 @@ window.GALLERY_PHOTOS = [
   "h": 1500,
   "date": "2026-09-13",
   "title": "Placeholder 23",
-  "place": "Skokie, IL",
+  "place": "Milwaukee, WI",
+  "chapter": "September Walks",
   "alt": "Placeholder image 23: an abstract landscape",
   "colors": [
    "#333237",
