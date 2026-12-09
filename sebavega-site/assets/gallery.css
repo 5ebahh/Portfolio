@@ -51,13 +51,6 @@
   text-wrap: pretty;
 }
 
-.gal-hint-touch { display: none; }
-
-@media (hover: none), (pointer: coarse) {
-  .gal-hint-fine { display: none; }
-  .gal-hint-touch { display: inline; }
-}
-
 /* DRAFT: delete this rule with the line in gallery.html. */
 .gal-draft {
   display: inline-block;
@@ -246,7 +239,7 @@
 /* ---------- Photos: prints with tape or photo corners ---------- */
 .sb-photo {
   position: absolute;
-  padding: 1.6cqw 1.6cqw 0;
+  padding: 1.6cqw 1.6cqw 4cqw;   /* a deeper bottom edge, like a print */
   border: 0;
   background: #fffdf6;
   box-shadow: .8cqw .8cqw 0 #39434a29;
@@ -271,6 +264,7 @@
 .sb-photo .sb-cap {
   display: block;
   height: 7cqw;
+  margin-bottom: -4cqw;
   padding-top: 1.7cqw;
   font: 400 max(11px, 2.7cqw)/1.1 var(--gal-pixel);
   color: var(--ink);
@@ -294,7 +288,7 @@
 .sb-corners {
   position: absolute;
   inset: .6cqw .6cqw auto;
-  height: calc(100% - 7cqw);
+  height: calc(100% - 4.4cqw);
   --c: #39434a;
   --s: 4.2cqw;
   background:

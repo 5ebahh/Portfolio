@@ -79,6 +79,11 @@
   // Stickers and the squiggle under chapter titles. Off for now, to give
   // the photos more room; set to true to bring them back.
   const DECOR = false;
+  // Words in the book: the Contents page, chapter titles, photo captions
+  // and page numbers. Off for now, so the pages are photos only (the photo
+  // viewer still shows each photo's title, date and place).
+  const TEXT = false;
+  const CAP = TEXT ? 7 : 4;   // bottom strip of each print
   const TAPES = ['#f2c14ecc', '#8fb8decc', '#f2a3b3cc', '#a7cf8fcc'];
   const TILTS = [-3, 2.2, -1.4, 3, -2.2, 1.2];
   const squiggle = '<svg viewBox="0 0 40 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h3v1H0zM3 1h3v1H3zM6 2h3v1H6zM9 3h3v1H9zM12 2h3v1h-3zM15 1h3v1h-3zM18 2h3v1h-3zM21 3h3v1h-3zM24 2h3v1h-3zM27 1h3v1h-3zM30 2h3v1h-3zM33 3h3v1h-3zM36 2h3v1h-3z"/></svg>';
@@ -101,7 +106,7 @@
   const size = (p) => {
     const ratio = p.w / p.h;
     const w = ratio > 1.15 ? 52 : ratio < 0.87 ? 37 : 44;
-    return { w, h: (w - 3.2) / ratio + 1.6 + 7 };   // print border + caption strip
+    return { w, h: (w - 3.2) / ratio + 1.6 + CAP };   // print border + bottom strip
   };
 
   // Lay photos down each page in a loose zigzag. A new chapter starts
@@ -110,7 +115,7 @@
   const HEAD_H = DECOR ? 22 : 18;
   const BOTTOM = PAGE_H - 8;
   const EDGE = 5;   // side margin
-  const pages = [{ type: 'contents' }];
+  const pages = TEXT ? [{ type: 'contents' }] : [];
   let page = null;
   let n = 0;   // running photo count, for variety
 
@@ -122,7 +127,7 @@
   chapters.forEach((chapter) => {
     chapter.photos.forEach((p, k) => {
       const s = size(p);
-      const needsHead = k === 0;
+      const needsHead = TEXT && k === 0;
       const spotOn = () => {
         if (needsHead) {
           const headY = page.items.length ? page.bottom + 5 : 4;
@@ -171,7 +176,7 @@
       const it = pg.items[0];
       const ratio = it.p.w / it.p.h;
       it.w = Math.min(it.w * 1.3, ratio < 0.87 ? 50 : 68);
-      it.h = (it.w - 3.2) / ratio + 1.6 + 7;
+      it.h = (it.w - 3.2) / ratio + 1.6 + CAP;
       it.x = (100 - it.w) / 2 + (it.tilt > 0 ? 3 : -3);
       it.y = Math.max(6, (PAGE_H - it.h) / 2 - 3);
       pg.bottom = it.y + it.h;
@@ -219,7 +224,7 @@
         <h3>By Color</h3><ul class="sb-swatches">${[...photos].sort((a, b) => a.hue - b.hue).map((p) =>
         `<li><button type="button" class="sb-swatch" data-photo="${esc(p.id)}" style="--swatch:${p.colors[0]}" aria-label="${esc(p.title)}, page ${pageOf.get(p.id) + 1}"></button></li>`).join('')}</ul></div>`;
     } else if (page.type === 'notes') {
-      html = '<p class="sb-notes">More pages soon.</p>';
+      html = TEXT ? '<p class="sb-notes">More pages soon.</p>' : '';
     } else {
       page.heads.forEach((hd) => {
         html += `<header class="sb-head" style="top:${hd.y}cqw"><h2>${esc(hd.chapter.title)}</h2><p>${esc(hd.chapter.dates)}</p>${DECOR ? squiggle : ''}</header>`;
@@ -230,7 +235,7 @@
         html += `<button type="button" class="sb-photo" data-photo="${esc(p.id)}" aria-label="${esc(label)}"
           style="left:${it.x}cqw;top:${it.y}cqw;width:${it.w}cqw;--tilt:${it.tilt}deg;--swatch:${p.colors[0]}">
           <img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" decoding="async" draggable="false">
-          <span class="sb-cap">${esc(p.place || p.title)} · ${esc(shortDate(p))}</span>
+          ${TEXT ? `<span class="sb-cap">${esc(p.place || p.title)} · ${esc(shortDate(p))}</span>` : ''}
           ${it.tape ? `<span class="sb-tape" style="--tape:${it.tape};--tape-tilt:${-it.tilt * 1.4}deg"></span>` : '<span class="sb-corners"></span>'}
         </button>`;
       });
@@ -238,7 +243,7 @@
     (page.stickers || []).forEach((s, k) => {
       html += `<span class="sb-sticker" style="left:${s.x}cqw;top:${s.y}cqw;width:${s.w}cqw;--tilt:${(k % 2 ? 8 : -10) + i}deg">${stickerSvg(s.name)}</span>`;
     });
-    html += `<span class="sb-folio" aria-hidden="true">${i + 1}</span>`;
+    if (TEXT) html += `<span class="sb-folio" aria-hidden="true">${i + 1}</span>`;
     return html;
   }
 
