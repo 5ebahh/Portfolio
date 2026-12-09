@@ -105,7 +105,6 @@
             <li><a href="#process">Process</a></li>
             <li><a href="#solution">Final Design</a></li>
             <li><a href="#reflection">Outcome &amp; Reflection</a></li>
-            <li><a href="#magazine">Read the Magazine</a></li>
           </ol>
         </nav>
 
@@ -216,44 +215,28 @@
             </ol>
           </section>
 
-          <section id="solution" class="csx-section" aria-labelledby="solution-title">
+          <!-- FINAL DESIGN: the full issue as a flipbook.
+               Self-hosted: the 48 page images are in scope-pages/ and listed in
+               the JSON below (in reading order). No frame, toolbar or logo.
+               Behaviour: assets/scope-flipbook.js. Styles: assets/scope-flipbook.css. -->
+          <section id="solution" class="csx-section sfb-section" aria-labelledby="solution-title">
             <h2 id="solution-title">Final Design</h2>
-            <p class="csx-lede">The finished 48-page issue combines departments, reported features, creator profiles, and interviews in one visual system. Each story has room for its own imagery and pacing.</p>
-            <div class="csx-carousel" data-carousel>
-              <div class="csx-track csx-track--editorial" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Final design images">
-                <figure class="cs-visual cs-portrait csx-slide">
-                  <img src="assets/scope-pages/page-01.webp" width="1000" height="1294" alt="Scope front cover: Masashi Kishimoto in front of orange manga panels, with an exclusive interview line" loading="lazy" decoding="async">
-                  <figcaption>Front Cover</figcaption>
-                </figure>
-                <figure class="cs-visual cs-spread csx-slide">
-                  <img src="assets/scope/spread-feature.webp" width="1392" height="900" alt="Feature spread: Demon Slayer art on the left, and The Castle That Shook Hollywood in columns on the right" loading="lazy" decoding="async">
-                  <figcaption>Feature Spread</figcaption>
-                </figure>
-                <figure class="cs-visual cs-spread csx-slide">
-                  <img src="assets/scope/spread-interview.webp" width="1392" height="900" alt="Interview opener: a portrait of Masashi Kishimoto beside his name in large orange type on black" loading="lazy" decoding="async">
-                  <figcaption>Interview Spread</figcaption>
-                </figure>
+            <p class="csx-lede">The finished 48-page issue. Flip through it: drag a page corner, click a page, or use the arrow keys.</p>
+            <div class="sfb" data-flipbook data-title="Scope magazine" data-ratio="0.7727" data-fallback="assets/page-flip.browser.js?v=2026-10-09b" role="region" aria-label="Scope magazine, flipbook">
+              <div class="sfb-stage">
+                <img class="sfb-cover-still" src="assets/scope-pages/page-01.webp" width="1000" height="1294" alt="Scope magazine, front cover" loading="lazy" decoding="async">
               </div>
-              <div class="csx-carousel-controls">
-                <button type="button" class="csx-arrow" data-dir="-1" aria-label="Previous image"><span aria-hidden="true"></span></button>
-                <div class="csx-dots">
-                  <button type="button" class="csx-dot" aria-label="Show image 1" aria-current="true"></button>
-                  <button type="button" class="csx-dot" aria-label="Show image 2"></button>
-                  <button type="button" class="csx-dot" aria-label="Show image 3"></button>
-                </div>
-                <button type="button" class="csx-arrow" data-dir="1" aria-label="Next image"><span aria-hidden="true"></span></button>
-                <p class="csx-sr" aria-live="polite" data-status>Image 1 of 3</p>
+              <div class="sfb-controls">
+                <button type="button" class="sfb-btn sfb-prev" aria-label="Previous page"><span aria-hidden="true"></span></button>
+                <p class="sfb-count" aria-live="polite">Page 1 of 48</p>
+                <button type="button" class="sfb-btn sfb-next" aria-label="Next page"><span aria-hidden="true"></span></button>
+                <button type="button" class="sfb-full" aria-label="View full screen" title="View full screen">
+                  <svg class="sfb-icon-expand" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/></svg>
+                  <svg class="sfb-icon-close" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h3v1h1v1h1v1h1v1h2V4h1V3h1V2h1V1h3v3h-1v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h1v3h-3v-1h-1v-1h-1v-1h-1v-1H7v1H6v1H5v1H4v1H1v-3h1v-1h1v-1h1V9h1V7H4V6H3V5H2V4H1z"/></svg>
+                </button>
               </div>
-            </div>
-            <div class="csx-two csx-decisions">
-              <div>
-                <h3>A Recurring Visual Signal</h3>
-                <p>Orange ties otherwise distinct articles to the publication.</p>
-              </div>
-              <div>
-                <h3>Pacing by Story Type</h3>
-                <p>Short departments and dense features use different compositions.</p>
-              </div>
+              <p class="sfb-failed">The flipbook couldn’t load here. Try reloading the page.</p>
+              <script type="application/json" id="sfb-pages">["assets/scope-pages/page-01.webp", "assets/scope-pages/page-02.webp", "assets/scope-pages/page-03.webp", "assets/scope-pages/page-04.webp", "assets/scope-pages/page-05.webp", "assets/scope-pages/page-06.webp", "assets/scope-pages/page-07.webp", "assets/scope-pages/page-08.webp", "assets/scope-pages/page-09.webp", "assets/scope-pages/page-10.webp", "assets/scope-pages/page-11.webp", "assets/scope-pages/page-12.webp", "assets/scope-pages/page-13.webp", "assets/scope-pages/page-14.webp", "assets/scope-pages/page-15.webp", "assets/scope-pages/page-16.webp", "assets/scope-pages/page-17.webp", "assets/scope-pages/page-18.webp", "assets/scope-pages/page-19.webp", "assets/scope-pages/page-20.webp", "assets/scope-pages/page-21.webp", "assets/scope-pages/page-22.webp", "assets/scope-pages/page-23.webp", "assets/scope-pages/page-24.webp", "assets/scope-pages/page-25.webp", "assets/scope-pages/page-26.webp", "assets/scope-pages/page-27.webp", "assets/scope-pages/page-28.webp", "assets/scope-pages/page-29.webp", "assets/scope-pages/page-30.webp", "assets/scope-pages/page-31.webp", "assets/scope-pages/page-32.webp", "assets/scope-pages/page-33.webp", "assets/scope-pages/page-34.webp", "assets/scope-pages/page-35.webp", "assets/scope-pages/page-36.webp", "assets/scope-pages/page-37.webp", "assets/scope-pages/page-38.webp", "assets/scope-pages/page-39.webp", "assets/scope-pages/page-40.webp", "assets/scope-pages/page-41.webp", "assets/scope-pages/page-42.webp", "assets/scope-pages/page-43.webp", "assets/scope-pages/page-44.webp", "assets/scope-pages/page-45.webp", "assets/scope-pages/page-46.webp", "assets/scope-pages/page-47.webp", "assets/scope-pages/page-48.webp"]</script>
             </div>
           </section>
 
@@ -270,31 +253,6 @@
                   <p>As editor in chief and designer, I set the editorial voice and the visual system together. Weekly peer critiques kept the issue moving: review, revise and build on what worked.</p>
                 </div>
               </div>
-            </div>
-          </section>
-
-          <!-- FLIPBOOK (final section, listed last in the side rail).
-               Self-hosted: the 48 page images are in scope-pages/ and listed in
-               the JSON below (in reading order). No frame, toolbar or logo.
-               Behaviour: assets/scope-flipbook.js. Styles: assets/scope-flipbook.css. -->
-          <section id="magazine" class="csx-section sfb-section" aria-labelledby="magazine-title">
-            <h2 id="magazine-title">Read the Magazine</h2>
-            <p class="csx-lede">Flip through the full 48-page issue. Drag a page corner, click a page, or use the arrow keys.</p>
-            <div class="sfb" data-flipbook data-title="Scope magazine" data-ratio="0.7727" data-fallback="assets/page-flip.browser.js?v=2026-10-09b" role="region" aria-label="Scope magazine, flipbook">
-              <div class="sfb-stage">
-                <img class="sfb-cover-still" src="assets/scope-pages/page-01.webp" width="1000" height="1294" alt="Scope magazine, front cover" loading="lazy" decoding="async">
-              </div>
-              <div class="sfb-controls">
-                <button type="button" class="sfb-btn sfb-prev" aria-label="Previous page"><span aria-hidden="true"></span></button>
-                <p class="sfb-count" aria-live="polite">Page 1 of 48</p>
-                <button type="button" class="sfb-btn sfb-next" aria-label="Next page"><span aria-hidden="true"></span></button>
-                <button type="button" class="sfb-full" aria-label="View full screen" title="View full screen">
-                  <svg class="sfb-icon-expand" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h5v2H3v3H1zM10 1h5v5h-2V3h-3zM1 10h2v3h3v2H1zM13 10h2v5h-5v-2h3z"/></svg>
-                  <svg class="sfb-icon-close" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 1h3v1h1v1h1v1h1v1h2V4h1V3h1V2h1V1h3v3h-1v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h1v3h-3v-1h-1v-1h-1v-1h-1v-1H7v1H6v1H5v1H4v1H1v-3h1v-1h1v-1h1V9h1V7H4V6H3V5H2V4H1z"/></svg>
-                </button>
-              </div>
-              <p class="sfb-failed">The flipbook couldn’t load here. Try reloading the page.</p>
-              <script type="application/json" id="sfb-pages">["assets/scope-pages/page-01.webp", "assets/scope-pages/page-02.webp", "assets/scope-pages/page-03.webp", "assets/scope-pages/page-04.webp", "assets/scope-pages/page-05.webp", "assets/scope-pages/page-06.webp", "assets/scope-pages/page-07.webp", "assets/scope-pages/page-08.webp", "assets/scope-pages/page-09.webp", "assets/scope-pages/page-10.webp", "assets/scope-pages/page-11.webp", "assets/scope-pages/page-12.webp", "assets/scope-pages/page-13.webp", "assets/scope-pages/page-14.webp", "assets/scope-pages/page-15.webp", "assets/scope-pages/page-16.webp", "assets/scope-pages/page-17.webp", "assets/scope-pages/page-18.webp", "assets/scope-pages/page-19.webp", "assets/scope-pages/page-20.webp", "assets/scope-pages/page-21.webp", "assets/scope-pages/page-22.webp", "assets/scope-pages/page-23.webp", "assets/scope-pages/page-24.webp", "assets/scope-pages/page-25.webp", "assets/scope-pages/page-26.webp", "assets/scope-pages/page-27.webp", "assets/scope-pages/page-28.webp", "assets/scope-pages/page-29.webp", "assets/scope-pages/page-30.webp", "assets/scope-pages/page-31.webp", "assets/scope-pages/page-32.webp", "assets/scope-pages/page-33.webp", "assets/scope-pages/page-34.webp", "assets/scope-pages/page-35.webp", "assets/scope-pages/page-36.webp", "assets/scope-pages/page-37.webp", "assets/scope-pages/page-38.webp", "assets/scope-pages/page-39.webp", "assets/scope-pages/page-40.webp", "assets/scope-pages/page-41.webp", "assets/scope-pages/page-42.webp", "assets/scope-pages/page-43.webp", "assets/scope-pages/page-44.webp", "assets/scope-pages/page-45.webp", "assets/scope-pages/page-46.webp", "assets/scope-pages/page-47.webp", "assets/scope-pages/page-48.webp"]</script>
             </div>
           </section>
         </div>
