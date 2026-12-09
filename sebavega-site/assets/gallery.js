@@ -3,8 +3,9 @@
    Builds a pixel scrapbook from assets/gallery/photos.js (made by
    tools/build-gallery.py):
      1. groups photos into chapters (by "chapter" in captions.json, or by
-        shoot) and lays them out a few to a page, with tape or photo
-        corners, a caption, and a sticker or two in the gaps
+        shoot) and lays them out a few to a page as white-bordered prints
+        (captions, chapter titles and stickers can be turned back on with
+        the TEXT and DECOR settings below)
      2. shows them on a pixel book (assets/gallery/book/book-frames.webp,
         nine frames) and plays frames 2-9 on each page turn. Desktop shows
         the spread; phones zoom to one page and pan across the spread
@@ -83,8 +84,7 @@
   // and page numbers. Off for now, so the pages are photos only (the photo
   // viewer still shows each photo's title, date and place).
   const TEXT = false;
-  const CAP = TEXT ? 7 : 4;   // bottom strip of each print
-  const TAPES = ['#f2c14ecc', '#8fb8decc', '#f2a3b3cc', '#a7cf8fcc'];
+  const CAP = TEXT ? 7 : 1.6;   // bottom edge of each print (same as the sides without captions)
   const TILTS = [-3, 2.2, -1.4, 3, -2.2, 1.2];
   const squiggle = '<svg viewBox="0 0 40 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h3v1H0zM3 1h3v1H3zM6 2h3v1H6zM9 3h3v1H9zM12 2h3v1h-3zM15 1h3v1h-3zM18 2h3v1h-3zM21 3h3v1h-3zM24 2h3v1h-3zM27 1h3v1h-3zM30 2h3v1h-3zM33 3h3v1h-3zM36 2h3v1h-3z"/></svg>';
 
@@ -160,7 +160,6 @@
         p, ...s, y: spot.y,
         x: left ? EDGE + nudge : 100 - EDGE - s.w - nudge,
         tilt: TILTS[n % TILTS.length],
-        tape: n % 3 !== 1 ? TAPES[n % TAPES.length] : null,
       };
       page.items.push(item);
       page.prev = item;
@@ -236,7 +235,6 @@
           style="left:${it.x}cqw;top:${it.y}cqw;width:${it.w}cqw;--tilt:${it.tilt}deg;--swatch:${p.colors[0]}">
           <img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" decoding="async" draggable="false">
           ${TEXT ? `<span class="sb-cap">${esc(p.place || p.title)} · ${esc(shortDate(p))}</span>` : ''}
-          ${it.tape ? `<span class="sb-tape" style="--tape:${it.tape};--tape-tilt:${-it.tilt * 1.4}deg"></span>` : '<span class="sb-corners"></span>'}
         </button>`;
       });
     }

@@ -1,6 +1,6 @@
 /* =====================================================================
    GALLERY.CSS — the photography page (gallery.html)
-   A pixel scrapbook: photos taped or cornered onto the pages of a pixel
+   A pixel scrapbook: white-bordered photo prints on the pages of a pixel
    book, a few stickers, and a chapter for each shoot. gallery.js fills the
    pages and plays the page-turn frames (two pages on desktop; on phones
    the view zooms to one page and pans across the spread).
@@ -236,10 +236,10 @@
   fill: #e2662f;
 }
 
-/* ---------- Photos: prints with tape or photo corners ---------- */
+/* ---------- Photos: prints with a white border ---------- */
 .sb-photo {
   position: absolute;
-  padding: 1.6cqw 1.6cqw 4cqw;   /* a deeper bottom edge, like a print */
+  padding: 1.6cqw;   /* an even white border */
   border: 0;
   background: #fffdf6;
   box-shadow: .8cqw .8cqw 0 #39434a29;
@@ -264,7 +264,7 @@
 .sb-photo .sb-cap {
   display: block;
   height: 7cqw;
-  margin-bottom: -4cqw;
+  margin-bottom: -1.6cqw;
   padding-top: 1.7cqw;
   font: 400 max(11px, 2.7cqw)/1.1 var(--gal-pixel);
   color: var(--ink);
@@ -274,29 +274,7 @@
   text-overflow: ellipsis;
 }
 
-.sb-tape {
-  position: absolute;
-  left: 50%;
-  top: -2.2cqw;
-  width: 15cqw;
-  height: 4.4cqw;
-  background: var(--tape, #f2c14ecc);
-  transform: translateX(-50%) rotate(var(--tape-tilt, -3deg));
-  clip-path: polygon(0 0, 100% 0, 100% 25%, 96% 25%, 96% 50%, 100% 50%, 100% 75%, 96% 75%, 96% 100%, 0 100%, 0 75%, 4% 75%, 4% 50%, 0 50%, 0 25%, 4% 25%);
-}
 
-.sb-corners {
-  position: absolute;
-  inset: .6cqw .6cqw auto;
-  height: calc(100% - 4.4cqw);
-  --c: #39434a;
-  --s: 4.2cqw;
-  background:
-    linear-gradient(135deg, var(--c) 50%, transparent 50%) top left / var(--s) var(--s) no-repeat,
-    linear-gradient(225deg, var(--c) 50%, transparent 50%) top right / var(--s) var(--s) no-repeat,
-    linear-gradient(45deg, var(--c) 50%, transparent 50%) bottom left / var(--s) var(--s) no-repeat,
-    linear-gradient(315deg, var(--c) 50%, transparent 50%) bottom right / var(--s) var(--s) no-repeat;
-}
 
 /* Brief highlight after jumping to a photo from the color index. */
 .sb-photo.is-found { animation: sb-found 1.4s steps(6); }
