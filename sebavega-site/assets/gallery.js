@@ -136,34 +136,73 @@
     if (count % 2 && count > 1) count -= 1;
     const per = Array.from({ length: count }, (_, i) =>
       Math.floor(N / count) + (i < N % count ? 1 : 0));
-    const GAP = 4;
-    const TOP = 4;
+    // Justified rows: each row's prints span the page width at their own
+    // proportions. Try every way to split the page's photos into rows (in
+    // order, one to three per row) and keep the one that covers the most
+    // of the page.
+    const GAP = 3;        // between prints
+    const SIDE = 4;       // page margin left and right
+    const TOP = 3.5;      // page margin top and bottom
+    const B = 3.2;        // white border, both sides together
+    const Wa = 100 - SIDE * 2;
+    const Ha = PAGE_H - TOP * 2;
+
+    const splits = (k) => {
+      if (!k) return [[]];
+      const out = [];
+      for (let n = 1; n <= Math.min(3, k); n++) splits(k - n).forEach((rest) => out.push([n, ...rest]));
+      return out;
+    };
+
+    const permutations = (list) => (list.length <= 1 ? [list]
+      : list.flatMap((p, i) => permutations([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [p, ...rest])));
+
+    function arrange(list) {
+      let best = null;
+      splits(list.length).forEach((rows) => {
+        let i = 0;
+        const plan = rows.map((n) => {
+          const ps = list.slice(i, i + n);
+          i += n;
+          const sum = ps.reduce((t, p) => t + p.w / p.h, 0);
+          return { ps, sum, h: (Wa - B * n - GAP * (n - 1)) / sum };   // image height at full width
+        });
+        const fullH = plan.reduce((t, r) => t + r.h + B, 0) + GAP * (plan.length - 1);
+        // Too tall? Shrink every row by the same amount (rows then get narrower).
+        const s = Math.min(1, (Ha - B * plan.length - GAP * (plan.length - 1)) / plan.reduce((t, r) => t + r.h, 0));
+        const area = plan.reduce((t, r) => t + r.sum * (r.h * s) ** 2, 0);
+        // Prefer layouts that fill the page AND keep the photos similar in
+        // size, so no photo ends up a tiny thumbnail beside a giant one.
+        const sizes = plan.flatMap((r) => r.ps.map((p) => (p.w / p.h) * (r.h * s) ** 2));
+        const score = area * (Math.min(...sizes) / Math.max(...sizes)) ** 0.35;
+        if (!best || score > best.score) best = { plan, s, area, score, fullH };
+      });
+      return best;
+    }
+
     let at = 0;
     per.forEach((k) => {
       const pg = { type: 'photos', items: [], heads: [] };
-      const rows = Math.ceil(k / 2);
-      const slotW = (100 - EDGE * 2 - GAP) / 2;
-      const slotH = (PAGE_H - TOP * 2 - GAP * (rows - 1)) / rows;
-      for (let i = 0; i < k; i++) {
-        const p = photos[at + i];
-        const ratio = p.w / p.h;
-        const row = Math.floor(i / 2);
-        const alone = i === k - 1 && k % 2;   // last photo of an odd row: centred
-        // As big as the slot allows (a little smaller, so tilted prints don't touch).
-        let w = Math.min(slotW * 0.94, (slotH * 0.92 - 3.2) * ratio + 3.2);
-        const h = (w - 3.2) / ratio + 3.2;
-        const x0 = alone ? (100 - slotW) / 2 : EDGE + (i % 2) * (slotW + GAP);
-        const y0 = TOP + row * (slotH + GAP);
-        const jx = (((n * 7) % 5) - 2) * 0.8;   // small, steady nudges
-        const jy = (((n * 3) % 5) - 2) * 0.6;
-        pg.items.push({
-          p, w, h,
-          x: Math.min(Math.max(x0 + (slotW - w) / 2 + jx, 2), 98 - w),
-          y: Math.min(Math.max(y0 + (slotH - h) / 2 + jy, 2), PAGE_H - 2 - h),
-          tilt: TILTS[n % TILTS.length],
+      // Undated photos (or ones from the same day) may swap places within
+      // the page if that fills it better; dated ones keep their order.
+      const group = photos.slice(at, at + k);
+      const free = group.every((p) => p.date === group[0].date);
+      const orders = free && k <= 6 ? permutations(group) : [group];
+      const { plan, s } = orders.map(arrange).reduce((x, y) => (y.score > x.score ? y : x));
+      const usedH = plan.reduce((t, r) => t + r.h * s + B, 0) + GAP * (plan.length - 1);
+      let y = TOP + (Ha - usedH) / 2;
+      plan.forEach((row) => {
+        const h = row.h * s;
+        const rowW = row.sum * h + B * row.ps.length + GAP * (row.ps.length - 1);
+        let x = SIDE + (Wa - rowW) / 2;
+        row.ps.forEach((p) => {
+          const w = (p.w / p.h) * h + B;
+          pg.items.push({ p, w, h: h + B, x, y, tilt: TILTS[n % TILTS.length] * 0.5 });
+          x += w + GAP;
+          n += 1;
         });
-        n += 1;
-      }
+        y += h + B + GAP;
+      });
       at += k;
       pages.push(pg);
     });
