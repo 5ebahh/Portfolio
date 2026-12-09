@@ -30,6 +30,26 @@
   display: none;
 }
 
+/* Closed book on a two-page spread: the cover sits on the right half and the
+   back cover on the left, so slide the book half a page to centre it. */
+.csx .sfb-book {
+  transition: transform .45s ease;
+}
+
+.csx .sfb[data-layout="spread"][data-at="start"] .sfb-book {
+  transform: translateX(-25%);
+}
+
+.csx .sfb[data-layout="spread"][data-at="end"] .sfb-book {
+  transform: translateX(25%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csx .sfb-book {
+    transition: none;
+  }
+}
+
 /* Each page: paper colour while its image loads, and a soft paper shadow. */
 .csx .sfb-page {
   background: #f3efe6;

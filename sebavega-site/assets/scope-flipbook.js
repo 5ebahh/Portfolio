@@ -94,8 +94,15 @@
     return `Page ${index + 1} of ${TOTAL}`;
   }
 
+  // When the book is closed, only the cover (or back cover) shows, on one
+  // half of the spread. data-at lets the CSS slide it to the middle.
+  function setAt(i) {
+    root.dataset.at = i <= 0 ? 'start' : i >= TOTAL - 1 ? 'end' : 'middle';
+  }
+
   function refreshUi() {
     const i = book.getCurrentPageIndex();
+    setAt(i);
     count.textContent = label(i);
     prevBtn.disabled = i <= 0;
     nextBtn.disabled = i >= TOTAL - 1;
@@ -158,6 +165,9 @@
 
     root.flipbook = book;   // handy for debugging in the browser console
     book.on('flip', refreshUi);
+    // As soon as a page starts turning, the book slides back to the middle,
+    // so the spread opens centred.
+    book.on('changeState', (e) => { if (e.data === 'flipping') root.dataset.at = 'middle'; });
     book.on('changeOrientation', refreshUi);
     book.on('init', refreshUi);
     refreshUi();
