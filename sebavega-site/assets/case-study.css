@@ -1795,3 +1795,47 @@ html {
     left: -1.8em;
   }
 }
+
+
+/* =====================================================================
+   9 — GRAPHIC CASE STUDIES (Scope, Cinnamon Toast Punk)
+   Same layout as the UX pages, with wide figures for print and artwork.
+   ===================================================================== */
+
+/* Wide artwork under the step text, with a pixel caption. */
+.csx .csx-wide-figure {
+  margin: 0;
+}
+
+.csx .csx-wide-figure > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.csx .csx-wide-figure figcaption {
+  padding-top: 10px;
+  color: #59645d;
+  font: 400 1rem/1.2 Determination, 'Pixelify Sans', monospace;
+  text-align: center;
+}
+
+/* Artwork that already has its own background: no frame. */
+.csx .csx-wide-figure.is-plain img {
+  border: 0;
+  background: none;
+}
+
+/* Carousel slides that are artwork (magazine pages and spreads). */
+.csx .csx-slide > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+
+/* The tools fact as plain text (no icon). */
+.csx .csx-facts dd.csx-tools-text {
+  line-height: 1.35;
+}
