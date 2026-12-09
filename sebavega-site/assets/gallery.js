@@ -2,7 +2,8 @@
    GALLERY.JS — the photography page (gallery.html)
    Reads the photo list from assets/gallery/photos.js (built by
    tools/build-gallery.py) and draws:
-     1. the strip of photos, By Date (with month labels) or By Color
+     1. the photos on alternating banks of a pixel river, By Date (with
+        month signposts) or By Color (the water takes their colors)
      2. the pixel magnifying glass (hover on desktop, press and hold on touch)
      3. the photo viewer (click or tap a photo; arrows, swipe, Esc)
    ===================================================================== */
@@ -17,10 +18,8 @@
   const viewer = document.querySelector('.gal-viewer');
   const status = document.querySelector('.gal-status');
   const toggles = [...document.querySelectorAll('.gal-toggle button')];
-  const navBtns = [...document.querySelectorAll('.gal-nav-btn')];
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const wide = matchMedia('(min-width: 769px)');
 
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
@@ -38,15 +37,14 @@
   const byDate = [...photos].sort((a, b) => a.date.localeCompare(b.date));
   const byColor = [...photos].sort((a, b) => a.hue - b.hue);
   const items = new Map();
+  const canvas = track.querySelector('.gal-river');
 
   photos.forEach((p) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'gal-item';
     btn.dataset.id = p.id;
-    btn.style.setProperty('--ar', `${p.w} / ${p.h}`);
     btn.style.setProperty('--swatch', p.colors[0]);
-    btn.dataset.month = MONTHS[+p.date.slice(5, 7) - 1].slice(0, 3);
     btn.setAttribute('aria-label', `${p.title}, ${longDate(p)}${p.place ? `, ${p.place}` : ''}. Open photo.`);
     const img = document.createElement('img');
     img.src = p.thumb;
@@ -55,39 +53,148 @@
     img.height = p.h;
     img.loading = 'lazy';
     img.decoding = 'async';
-    btn.append(img);
+    const sign = document.createElement('span');
+    sign.className = 'gal-sign';
+    sign.setAttribute('aria-hidden', 'true');
+    btn.append(img, sign);
     items.set(p.id, btn);
+    track.append(btn);
   });
 
   let view = 'date';
   let order = byDate;
+  let river = [];   // the river's path, worked out by layout()
 
+  /* Place the photos on alternating banks and plan the river between them. */
   function layout() {
-    const frag = document.createDocumentFragment();
+    const W = track.clientWidth;
+    const phone = W < 600;
+    const landscapeW = W * (phone ? 0.62 : 0.44);
+    const portraitW = W * (phone ? 0.5 : 0.3);
+    const maxH = innerHeight * 0.72;
+    const gap = phone ? 30 : 56;
+    let y = phone ? 40 : 70;
     let lastMonth = '';
-    let lastYear = '';
-    order.forEach((p) => {
-      if (view === 'date' && monthOf(p) !== lastMonth) {
-        lastMonth = monthOf(p);
-        const mark = document.createElement('div');
-        mark.className = 'gal-mark';
-        mark.innerHTML = `<span>${monthLabel(lastMonth)}</span>`;
-        // The first month of each year also carries the year (phones show only these).
-        if (lastMonth.slice(0, 4) !== lastYear) {
-          lastYear = lastMonth.slice(0, 4);
-          mark.dataset.year = lastYear;
-          mark.firstChild.dataset.year = lastYear;
-        }
-        frag.append(mark);
-      }
-      frag.append(items.get(p.id));
+    river = [{ x: W / 2, y: 0 }];
+
+    // Sizes first, so each photo knows whether the next one fits beside it.
+    const sizes = order.map((p) => {
+      const ratio = p.w / p.h;
+      let w = ratio >= 1 ? landscapeW : portraitW;
+      let h = w / ratio;
+      if (h > maxH) { h = maxH; w = h * ratio; }
+      return { w, h };
     });
-    track.querySelectorAll('.gal-mark').forEach((m) => m.remove());
-    track.append(frag);
+
+    order.forEach((p, i) => {
+      const el = items.get(p.id);
+      const { w, h } = sizes[i];
+      const left = i % 2 === 0;
+      // A little wander so the banks don't look ruled.
+      const wander = ((i * 37) % 7) / 6 * W * (phone ? 0.02 : 0.05);
+      const x = left ? wander : W - w - wander;
+
+      const sign = el.querySelector('.gal-sign');
+      const month = monthOf(p);
+      sign.textContent = month !== lastMonth ? monthLabel(month) : '';
+      sign.hidden = month === lastMonth;
+      lastMonth = month;
+
+      track.append(el); // page order = river order, so Tab follows the river
+      el.classList.toggle('is-left', left);
+      el.classList.toggle('is-right', !left);
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+
+      // The river runs along the open bank, opposite this photo.
+      const edge = left ? x + w : x;
+      const free = left ? (edge + W) / 2 : edge / 2;
+      river.push({ x: free, y: y + h * 0.5, color: p.colors[0] });
+
+      // Tuck the next photo up beside this one only if both fit across.
+      const next = sizes[i + 1];
+      const fits = next && w + next.w + W * 0.12 <= W;
+      y += h * (fits ? 0.7 : 1) + gap;
+    });
+    const last = order.length ? items.get(order[order.length - 1].id) : null;
+    const height = last ? last.offsetTop + last.offsetHeight + gap * 2 : 400;
+    river.push({ x: W / 2, y: height });
+    track.style.height = `${height}px`;
     track.dataset.view = view;
+    drawRiver();
   }
 
-  /* Smoothly slide every visible photo from its old spot to its new one. */
+  /* ---------- The pixel river ---------- */
+  // Each layer is drawn small and then blown up with crisp pixels.
+  function drawRiver() {
+    const W = track.clientWidth;
+    const H = track.offsetHeight;
+    const phone = W < 600;
+    const px = phone ? 4 : 6;                      // size of one river pixel
+    const cw = Math.ceil(W / px);
+    const ch = Math.ceil(H / px);
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, cw, ch);
+
+    // Smooth curve through the planned points (Catmull-Rom).
+    const pts = river.map((p) => ({ x: p.x / px, y: p.y / px }));
+    const path = new Path2D();
+    path.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      path.bezierCurveTo(
+        p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6,
+        p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6,
+        p2.x, p2.y);
+    }
+
+    const width = (phone ? 34 : 70) / px;
+    let deep = '#5b93c4';
+    if (view === 'color') {
+      // The water carries each photo's color past it.
+      deep = ctx.createLinearGradient(0, 0, 0, ch);
+      river.slice(1, -1).forEach((p) => {
+        deep.addColorStop(Math.min(Math.max(p.y / H, 0), 1), p.color);
+      });
+    }
+
+    const layer = (style, lineWidth, opts = {}) => {
+      const off = document.createElement('canvas');
+      off.width = cw;
+      off.height = ch;
+      const o = off.getContext('2d');
+      o.lineCap = 'round';
+      o.lineJoin = 'round';
+      o.strokeStyle = style;
+      o.lineWidth = lineWidth;
+      if (opts.dash) o.setLineDash(opts.dash);
+      if (opts.shift) o.translate(opts.shift, 0);
+      o.stroke(path);
+      // Snap every pixel to fully on or off, so the edges stay pixel-crisp.
+      const img = o.getImageData(0, 0, cw, ch);
+      const d = img.data;
+      for (let k = 3; k < d.length; k += 4) d[k] = d[k] > 110 ? (opts.alpha || 255) : 0;
+      o.putImageData(img, 0, 0);
+      ctx.drawImage(off, 0, 0);
+    };
+
+    layer('#e9dcb5', width + 4);                      // sandy bank
+    layer('#d6c391', width + 1.5);                    // wet edge
+    layer(deep, width);                               // water
+    if (view === 'color') layer('#ffffff', width * 0.55, { alpha: 70 }); // lighter middle
+    else layer('#9cc8e8', width * 0.55);
+    layer('#ffffff', 1, { dash: [3, 9], shift: -width * 0.18, alpha: 200 }); // ripples
+  }
+
+  /* Switch views: every visible photo slides to its new spot, and the
+     river fades out and flows back in its new colors. */
   function setView(next) {
     if (next === view) return;
     const animate = !reduceMotion.matches;
@@ -96,84 +203,42 @@
 
     view = next;
     order = next === 'color' ? byColor : byDate;
-    layout();
-    if (wide.matches) track.scrollLeft = 0;
-
     toggles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     status.textContent = view === 'color' ? 'Photos sorted by color.' : 'Photos sorted by date.';
-    updateNav();
 
-    if (!animate) return;
-    const vw = innerWidth;
+    if (!animate) { layout(); return; }
+    canvas.classList.add('is-fading');
+    layout();
+    setTimeout(() => canvas.classList.remove('is-fading'), 360);
+
     const vh = innerHeight;
-    const onScreen = (r) => r.right > -40 && r.left < vw + 40 && r.bottom > -40 && r.top < vh + 40;
+    const onScreen = (r) => r.bottom > -60 && r.top < vh + 60;
     items.forEach((el, id) => {
       const a = before.get(id);
       const b = el.getBoundingClientRect();
       if (!onScreen(a) && !onScreen(b)) return;
       const dx = a.left - b.left;
       const dy = a.top - b.top;
-      const sx = a.width / b.width;
-      const sy = a.height / b.height;
       el.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, transformOrigin: '0 0' },
+        { transform: `translate(${dx}px, ${dy}px) scale(${a.width / b.width}, ${a.height / b.height})`, transformOrigin: '0 0' },
         { transform: 'none', transformOrigin: '0 0' },
-      ], { duration: 720, easing: 'cubic-bezier(.2, .8, .2, 1)', delay: Math.min(Math.abs(dx) / 12, 160) });
+      ], { duration: 760, easing: 'cubic-bezier(.2, .8, .2, 1)', delay: Math.min(Math.abs(dy) / 20, 180) });
     });
   }
 
   toggles.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
   layout();
 
-  /* ---------- Scrolling the strip on desktop ---------- */
-  function updateNav() {
-    const max = track.scrollWidth - track.clientWidth - 2;
-    navBtns[0].disabled = track.scrollLeft <= 2;
-    navBtns[1].disabled = track.scrollLeft >= max;
-  }
+  let resizeTimer;
+  let lastW = track.clientWidth;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (track.clientWidth !== lastW) { lastW = track.clientWidth; layout(); }
+    }, 120);
+  });
 
-  navBtns.forEach((b) => b.addEventListener('click', () => {
-    track.scrollBy({
-      left: +b.dataset.dir * track.clientWidth * 0.8,
-      behavior: reduceMotion.matches ? 'auto' : 'smooth',
-    });
-  }));
-  track.addEventListener('scroll', () => { updateNav(); hideLoupe(); }, { passive: true });
-  addEventListener('resize', updateNav);
-  updateNav();
-
-  // A vertical mouse wheel moves the strip sideways, until it reaches an end.
-  track.addEventListener('wheel', (e) => {
-    if (!wide.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const max = track.scrollWidth - track.clientWidth;
-    const atEnd = (e.deltaY > 0 && track.scrollLeft >= max - 1) || (e.deltaY < 0 && track.scrollLeft <= 0);
-    if (atEnd) return;
-    e.preventDefault();
-    track.scrollLeft += e.deltaY;
-  }, { passive: false });
-
-  // Click and drag the strip with a mouse.
-  let drag = null;
   let suppressClick = false;
-  track.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !wide.matches) return;
-    drag = { x: e.clientX, left: track.scrollLeft, moved: false };
-  });
-  addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (!drag.moved && Math.abs(dx) > 6) {
-      drag.moved = true;
-      track.classList.add('is-dragging');
-      hideLoupe();
-    }
-    if (drag.moved) track.scrollLeft = drag.left - dx;
-  });
-  addEventListener('pointerup', () => {
-    if (drag && drag.moved) suppressClick = true;
-    drag = null;
-    track.classList.remove('is-dragging');
-  });
 
   /* ---------- 2. The magnifying glass ---------- */
   let loupeItem = null;
@@ -215,12 +280,21 @@
 
   // Desktop: the glass follows the mouse over a photo.
   track.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || !finePointer.matches || drag?.moved) return;
+    if (e.pointerType !== 'mouse' || !finePointer.matches) return;
+    mouse = { x: e.clientX, y: e.clientY };
     const item = e.target.closest('.gal-item');
     if (item) showLoupe(item, e.clientX, e.clientY);
     else hideLoupe();
   });
-  track.addEventListener('pointerleave', hideLoupe);
+  track.addEventListener('pointerleave', () => { mouse = null; hideLoupe(); });
+  // Keep the glass on the photo under the mouse while the page scrolls.
+  let mouse = null;
+  addEventListener('scroll', () => {
+    if (!mouse || !loupe.classList.contains('is-on')) return;
+    const item = document.elementFromPoint(mouse.x, mouse.y)?.closest('.gal-item');
+    if (item) showLoupe(item, mouse.x, mouse.y);
+    else hideLoupe();
+  }, { passive: true });
   if (finePointer.matches) track.classList.add('has-loupe');
 
   // Touch: press and hold a photo; the glass appears above your finger.
@@ -311,7 +385,7 @@
   viewer.addEventListener('close', () => {
     if (!opener) return;
     // In case the order changed, bring the photo back into view first.
-    opener.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    opener.scrollIntoView({ block: 'nearest' });
     opener.focus({ preventScroll: true });
   });
 

@@ -1,20 +1,15 @@
 /* =====================================================================
    GALLERY.CSS — the photography page (gallery.html)
-   Desktop: one horizontal strip of photos you scroll or drag through,
-   with month labels (By Date) or a color order (By Color).
-   Phones and tablets (768px and below): a two-column scroll.
-   The pixel magnifying glass and the photo viewer are drawn by gallery.js.
+   The photos sit on alternating banks of a pixel river that winds down
+   the page: By Date with month signposts, or By Color, where the water
+   takes on the photos' colors. gallery.js places the photos and draws
+   the river; this file styles them.
 
    Change these to restyle the page:
-     --gal-row     height of the photo strip on desktop
-     --gal-gap     space between photos
      --gal-zoom    how much the magnifying glass enlarges (also read by JS)
      --gal-loupe   size of the magnifying glass
    ===================================================================== */
 .gallery-page {
-  /* The strip fills what is left of the screen under the intro. */
-  --gal-row: clamp(220px, calc(100svh - 490px), 520px);
-  --gal-gap: clamp(14px, 1.4vw, 24px);
   --gal-zoom: 2.6;
   --gal-loupe: clamp(120px, 9vw, 168px);
   --gal-pixel: Determination, 'Pixelify Sans', monospace;
@@ -95,7 +90,6 @@
 }
 
 .gal-toggle button,
-.gal-nav-btn,
 .gal-viewer button {
   font: 400 17px/1 var(--gal-pixel);
   color: var(--ink);
@@ -115,73 +109,42 @@
 }
 
 .gal-toggle button:focus-visible,
-.gal-nav-btn:focus-visible,
 .gal-viewer button:focus-visible,
 .gal-item:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 
-.gal-nav {
-  margin-left: auto;
-  display: flex;
-  gap: 8px;
-}
-
-.gal-nav-btn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--ink);
-  background: #fffdf6;
-}
-
-.gal-nav-btn svg,
-.gal-viewer button svg {
-  width: 20px;
-  height: 20px;
-  fill: currentColor;
-}
-
-.gal-nav-btn:disabled {
-  opacity: .35;
-  cursor: default;
-}
-
-/* ---------- The strip ---------- */
+/* ---------- The river ---------- */
 .gal-track {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--gal-gap);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  padding: 52px max(20px, (100% - 1120px) / 2) 30px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--blue) transparent;
-  cursor: grab;
+  position: relative;
+  width: min(100% - 40px, 1120px);
+  margin: clamp(28px, 3vw, 44px) auto 0;
+  min-height: 60vh;
 }
 
-.gal-track.is-dragging {
-  cursor: grabbing;
-  user-select: none;
+.gal-river {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transition: opacity .32s steps(4);
 }
 
-.gal-track::-webkit-scrollbar { height: 8px; }
-.gal-track::-webkit-scrollbar-thumb { background: var(--blue); }
+.gal-river.is-fading { opacity: 0; }
 
 .gal-item {
-  --ar: 3 / 2;
-  position: relative;
-  flex: none;
-  height: var(--gal-row);
-  aspect-ratio: var(--ar);
+  position: absolute;
+  left: 0;
+  top: 0;
   padding: 0;
   border: 0;
   background: #fffdf6;
-  box-shadow: 0 0 0 6px #fffdf6, 6px 6px 0 6px #39434a1f;
-  cursor: inherit;
+  box-shadow: 0 0 0 6px #fffdf6, 6px 6px 0 6px #39434a24;
+  cursor: pointer;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -197,49 +160,37 @@
   pointer-events: none;
 }
 
-/* Each photo's main color as a small bar under it. Side by side in
-   By Color they read as one gradient. */
-.gal-item::after {
-  content: "";
+/* Month signposts (By Date only): on the riverbank beside the photo. */
+.gal-sign {
   position: absolute;
-  left: -6px;
-  right: calc(-6px - var(--gal-gap));
-  top: calc(100% + 12px);
-  height: 8px;
-  background: var(--swatch);
-}
-
-.gal-item:last-child::after { right: -6px; }
-
-/* Month labels (By Date only). They take no width in the strip. */
-.gal-mark {
-  flex: none;
-  position: relative;
-  width: 0;
-  height: var(--gal-row);
-}
-
-.gal-mark span {
-  position: absolute;
-  left: -2px;
-  bottom: calc(100% + 18px);
+  top: 50%;
+  display: none;
+  padding: 6px 9px 5px;
   font: 400 17px/1 var(--gal-pixel);
-  color: var(--blue);
+  color: var(--ink);
   white-space: nowrap;
-  border-left: 2px solid var(--blue);
-  padding: 0 0 6px 8px;
+  background: #fffdf6;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 #39434a33;
+  transform: translateY(-50%);
 }
 
-.gal-mark span::after {
+.gal-sign::after {
   content: "";
   position: absolute;
-  left: -2px;
+  left: 50%;
   top: 100%;
-  height: 12px;
-  border-left: 2px dashed var(--blue);
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  background: #8a5a2b;
+  box-shadow: 2px 0 0 #6b421d;
 }
 
-.gal-track[data-view="color"] .gal-mark { display: none; }
+.gal-track[data-view="date"] .gal-sign { display: block; }
+.gal-track .gal-sign[hidden] { display: none; }
+.gal-item.is-left .gal-sign { left: calc(100% + 26px); }
+.gal-item.is-right .gal-sign { right: calc(100% + 26px); }
 
 .gal-status {
   position: absolute;
@@ -397,66 +348,22 @@
 
 /* ---------- Phones and tablets: two-column scroll ---------- */
 @media (max-width: 768px) {
-  .gal-nav { display: none; }
+  /* Phones: the signpost becomes a tag on the photo's corner. */
+  .gal-item { box-shadow: 0 0 0 4px #fffdf6, 4px 4px 0 4px #39434a24; }
 
-  .gal-track {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 18px;
-    overflow: visible;
-    padding: 28px 20px 10px;
-    cursor: auto;
-  }
-
-  .gal-item {
-    height: auto;
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    box-shadow: 0 0 0 5px #fffdf6, 5px 5px 0 5px #39434a1f;
-  }
-
-  .gal-item::after,
-  .gal-item:last-child::after {
-    left: -5px;
-    right: -5px;
-    top: calc(100% + 9px);
-    height: 6px;
-  }
-
-  .gal-mark {
-    grid-column: 1 / -1;
-    width: auto;
-    height: auto;
-    margin-top: 10px;
-  }
-
-  .gal-mark span {
-    position: static;
-    display: inline-block;
-    padding: 2px 0 2px 8px;
-  }
-
-  .gal-mark span::after { display: none; }
-
-  /* Phones show one heading per year, and a month tag on each photo. */
-  .gal-mark:not([data-year]) { display: none; }
-  .gal-mark span { font-size: 0; }
-  .gal-mark span::before {
-    content: attr(data-year);
-    font-size: 20px;
-  }
-
-  .gal-track[data-view="date"] .gal-item::before {
-    content: attr(data-month);
-    position: absolute;
+  .gal-item.is-left .gal-sign,
+  .gal-item.is-right .gal-sign {
     left: 6px;
+    right: auto;
     top: 6px;
-    z-index: 1;
     padding: 3px 6px 2px;
-    font: 400 14px/1 var(--gal-pixel);
-    color: var(--ink);
-    background: #fffdf6;
+    font-size: 14px;
+    border: 0;
+    box-shadow: none;
+    transform: none;
   }
+
+  .gal-sign::after { display: none; }
 
   .gal-viewer-frame { height: min(62dvh, 640px); }
 
@@ -476,9 +383,6 @@
   }
 }
 
-@media (min-width: 560px) and (max-width: 768px) {
-  .gal-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .gal-loupe { transition: none; }
