@@ -25,6 +25,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&family=Pixelify+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Noto Sans JP is the same design as Source Han Sans; only the sample glyphs are loaded. -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500&text=SourceHanSs%E3%82%B9%E3%82%B3%E3%83%BC%E3%83%97%20&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://use.typekit.net/rzu3vfi.css">
     <!-- CACHE VERSION: "?v=..." on the CSS/JS links makes browsers download fresh
          copies after an update. When you change any CSS or JS file, change this
@@ -154,19 +156,32 @@
                   <summary>
                     <span class="csx-num" aria-hidden="true">2</span>
                     <span class="csx-step-head">
-                      <span class="csx-step-kind">Layout</span>
-                      <h3>Design for Different Reading Speeds.</h3>
+                      <span class="csx-step-kind">Advertisements</span>
+                      <h3>Design Ads That Belong in the Issue.</h3>
                     </span>
                     <span class="csx-plus" aria-hidden="true"></span>
                   </summary>
                   <div class="csx-step-body csx-step-body--wide">
                     <div class="csx-step-copy">
-                      <p>Product-led departments use open space and short details. Features use strong openings and multi-column stories. Profiles introduce their subjects through portraits and expressive display type.</p>
+                      <p>I designed the issue’s full-page ads to feel like part of the anime world, not interruptions to it: a Berserk watch collaboration, Wacom × Evangelion, Japan Airlines, Nissan, Tomodachi Life, Kinokuniya and YoungLA. Each one follows the magazine’s pacing, from quiet black pages to loud, crowded ones.</p>
                     </div>
-                    <figure class="cs-visual csx-wide-figure is-plain">
-                      <img src="assets/scope/pages-pacing.webp" width="1572" height="662" alt="Three page types side by side: a Scope Selects product page, a dense feature page and a profile opener" loading="lazy" decoding="async">
-                      <figcaption>A Department, a Feature and a Profile</figcaption>
-                    </figure>
+                    <!-- Ads shown as real pages: single pages and two-page spreads. -->
+                    <div class="sc-ads csx-wide-figure">
+                      <div class="sc-ads-row">
+                        <figure class="sc-ad">
+                          <div class="sc-page"><img src="assets/scope-pages/page-41.webp" width="1000" height="1294" alt="YoungLA ad: a model in mesh shorts beside a faded One Punch Man drawing" loading="lazy" decoding="async"></div>
+                          <figcaption>YoungLA</figcaption>
+                        </figure>
+                        <figure class="sc-ad sc-ad--spread">
+                          <div class="sc-page sc-spread"><img src="assets/scope-pages/page-14.webp" width="1000" height="1294" alt="Berserk watch ad: a gold and silver watch beside a line drawing of Griffith, “The Devil wears Beauty to Hide what he Truly is.”" loading="lazy" decoding="async"><img src="assets/scope-pages/page-15.webp" width="1000" height="1294" alt="Berserk watch ad: a black watch beside a red Guts, “The Righteous appear Rough, for they have Nothing to Hide.”" loading="lazy" decoding="async"></div>
+                          <figcaption>Berserk × SuperGroupies</figcaption>
+                        </figure>
+                      </div>
+                      <figure class="sc-ad sc-ad--spread sc-ad--center">
+                        <div class="sc-page sc-spread"><img src="assets/scope-pages/page-06.webp" width="1000" height="1294" alt="Japan Airlines ad over Tokyo Tower, and a Nissan Skyline teaser, “The future feels familiar…”" loading="lazy" decoding="async"><img src="assets/scope-pages/page-07.webp" width="1000" height="1294" alt="Wacom × Evangelion tablet ad, a Tomodachi Life ad and a Kinokuniya bookstore sale ad" loading="lazy" decoding="async"></div>
+                        <figcaption>Japan Airlines and Nissan · Wacom × Evangelion, Tomodachi Life and Kinokuniya</figcaption>
+                      </figure>
+                    </div>
                   </div>
                 </details>
               </li>
@@ -175,19 +190,52 @@
                   <summary>
                     <span class="csx-num" aria-hidden="true">3</span>
                     <span class="csx-step-head">
-                      <span class="csx-step-kind">Typography &amp; Color</span>
-                      <h3>Build Hierarchy Without Flattening the Stories.</h3>
+                      <span class="csx-step-kind">Design Guidelines</span>
+                      <h3>One System for Every Page.</h3>
                     </span>
                     <span class="csx-plus" aria-hidden="true"></span>
                   </summary>
                   <div class="csx-step-body csx-step-body--wide">
                     <div class="csx-step-copy">
-                      <p>P22 Arts and Crafts sets the headlines and drop caps, Source Han Sans carries the body text, and Manga Temple adds a manga voice where a story calls for it. White pages support long reading, dark pages create a cinematic shift, and orange recurs across titles, dividers and callouts.</p>
+                      <p>Before laying out stories, I set the rules: a logo that works in English and Japanese, two type families with clear jobs, and an orange that ties every section together.</p>
                     </div>
-                    <figure class="cs-visual csx-wide-figure is-plain">
-                      <img src="assets/scope/spread-onepiece.webp" width="1392" height="900" alt="Feature spread on One Piece and Superman with an orange headline, a drop cap and three columns" loading="lazy" decoding="async">
-                      <figcaption>Headline, Drop Cap and Columns</figcaption>
-                    </figure>
+                    <!-- Design guidelines built as page elements: logo set, type cards, color chips. -->
+                    <div class="sc-guide csx-wide-figure">
+                      <div class="sc-guide-block">
+                        <p class="sc-guide-label">Logo</p>
+                        <figure class="sc-logos">
+                          <img src="assets/scope/logos.webp" width="1400" height="862" alt="The Scope logo in black, white on orange and two glossy orange versions, plus スコープ (Scope in Japanese) in the same four styles" loading="lazy" decoding="async">
+                          <figcaption>English and Japanese, Solid and Glossy</figcaption>
+                        </figure>
+                      </div>
+                      <div class="sc-guide-block">
+                        <p class="sc-guide-label">Typography</p>
+                        <div class="sc-type">
+                          <div class="sc-type-card">
+                            <p class="sc-type-role">Primary</p>
+                            <img class="sc-type-sample" src="assets/scope/type-p22.webp" width="850" height="83" alt="P22 Arts and Crafts" loading="lazy" decoding="async">
+                            <p>Logos, headlines, subheaders and featured titles.</p>
+                          </div>
+                          <div class="sc-type-card">
+                            <p class="sc-type-role">Secondary</p>
+                            <p class="sc-type-han" lang="ja">Source Han Sans <span>スコープ</span></p>
+                            <img class="sc-type-sample" src="assets/scope/type-manga.webp" width="694" height="92" alt="Manga Temple" loading="lazy" decoding="async">
+                            <p>Japanese text, body copy, illustration dialogue and subheaders.</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="sc-guide-block">
+                        <p class="sc-guide-label">Color</p>
+                        <ul class="sc-colors">
+                          <li class="sc-chip sc-chip--big" style="--c:#ff4200"><span></span><b>Orange</b><code>#FF4200</code></li>
+                          <li class="sc-chip sc-chip--big" style="--c:#fbb03b"><span></span><b>Yellow</b><code>#FBB03B</code></li>
+                          <li class="sc-chip" style="--c:#ffffff"><span></span><b>White</b><code>#FFFFFF</code></li>
+                          <li class="sc-chip" style="--c:#b1b1b1"><span></span><b>Light Gray</b><code>#B1B1B1</code></li>
+                          <li class="sc-chip" style="--c:#4a4a4a"><span></span><b>Dark Gray</b><code>#4A4A4A</code></li>
+                          <li class="sc-chip" style="--c:#000000"><span></span><b>Black</b><code>#000000</code></li>
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 </details>
               </li>
@@ -196,19 +244,29 @@
                   <summary>
                     <span class="csx-num" aria-hidden="true">4</span>
                     <span class="csx-step-head">
-                      <span class="csx-step-kind">Refinement</span>
-                      <h3>Make the Issue Work as a Sequence.</h3>
+                      <span class="csx-step-kind">Wireframes</span>
+                      <h3>Plan Every Spread Before Filling It.</h3>
                     </span>
                     <span class="csx-plus" aria-hidden="true"></span>
                   </summary>
                   <div class="csx-step-body csx-step-body--wide">
                     <div class="csx-step-copy">
-                      <p>Weekly peer critiques shaped each pass. I revised the spreads after every review and kept building on what worked, so the issue moves from fast browsing to longer reading with the same signals throughout.</p>
+                      <p>I wireframed twelve spread layouts, from full-bleed image openers to dense multi-column features, so every story type had a structure ready before any art went in.</p>
                     </div>
-                    <figure class="cs-visual csx-wide-figure is-plain">
-                      <img src="assets/scope/pages-sequence.webp" width="1572" height="221" alt="Nine pages in order through the issue, from the cover to the back cover" loading="lazy" decoding="async">
-                      <figcaption>From Cover to Back Cover</figcaption>
-                    </figure>
+                    <ol class="sc-wireframes csx-wide-figure" aria-label="Twelve spread wireframes">
+                      <li><img src="assets/scope/wf-01.webp" width="572" height="370" alt="Wireframe: Two image areas framed by narrow text columns" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-02.webp" width="572" height="370" alt="Wireframe: Two text columns beside a full-page image" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-03.webp" width="572" height="370" alt="Wireframe: Black image pages with ring shapes and centered titles" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-04.webp" width="572" height="370" alt="Wireframe: A full-page image beside a tall gray text strip and a smaller image" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-05.webp" width="572" height="370" alt="Wireframe: Circle portraits with text, arrows, dot patterns and two images" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-06.webp" width="572" height="370" alt="Wireframe: Tall photo columns over a grid with a chart and text" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-07.webp" width="572" height="370" alt="Wireframe: A grid with a circle crop of a gridded image and striped panels" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-08.webp" width="572" height="370" alt="Wireframe: A wide image band across the spread with a title below" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-09.webp" width="572" height="370" alt="Wireframe: A zigzag black band with short text blocks along it" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-10.webp" width="572" height="370" alt="Wireframe: A grid of eighteen square image tiles with captions" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-11.webp" width="572" height="370" alt="Wireframe: A hexagon image with text columns below and corner triangles" loading="lazy" decoding="async"></li>
+                      <li><img src="assets/scope/wf-12.webp" width="572" height="370" alt="Wireframe: Text columns, a line chart and a bar chart" loading="lazy" decoding="async"></li>
+                    </ol>
                   </div>
                 </details>
               </li>

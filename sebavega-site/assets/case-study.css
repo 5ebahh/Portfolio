@@ -1839,3 +1839,260 @@ html {
 .csx .csx-facts dd.csx-tools-text {
   line-height: 1.35;
 }
+
+
+/* =====================================================================
+   10 — SCOPE: ADS, DESIGN GUIDELINES AND WIREFRAMES
+   Built as page elements so they sit on the paper like the rest of the
+   case study (no presentation boards).
+   ===================================================================== */
+
+.csx .sc-ads,
+.csx .sc-guide {
+  display: grid;
+  gap: clamp(20px, 3cqi, 32px);
+}
+
+.csx .sc-ads figure,
+.csx .sc-logos {
+  margin: 0;
+}
+
+.csx .sc-ads figcaption,
+.csx .sc-logos figcaption {
+  padding-top: 10px;
+  color: #59645d;
+  font: 400 1rem/1.2 Determination, 'Pixelify Sans', monospace;
+  text-align: center;
+}
+
+/* A single page is one third of the row; a spread is two thirds. */
+.csx .sc-ads-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(12px, 2.5cqi, 24px);
+  align-items: start;
+}
+
+.csx .sc-ad--center {
+  width: calc((100% - clamp(12px, 2.5cqi, 24px)) * 2 / 3);
+  justify-self: center;
+}
+
+.csx .sc-page {
+  box-shadow: 4px 5px 0 #3c321e1f;
+}
+
+.csx .sc-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Two pages side by side with a soft fold down the middle. */
+.csx .sc-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.csx .sc-spread::after {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 8%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, #00000026 50%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+@container (max-width: 559.98px) {
+  .csx .sc-ads-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .csx .sc-ads-row .sc-ad:first-child {
+    width: min(55%, 240px);
+    justify-self: center;
+  }
+
+  .csx .sc-ad--center {
+    width: 100%;
+  }
+}
+
+/* Guidelines: a pixel label over each block. */
+.csx .sc-guide-label {
+  margin: 0 0 12px;
+  color: var(--accent, #376399);
+  font: 400 1.1rem/1 Determination, 'Pixelify Sans', monospace;
+}
+
+/* The logo set has a white background: multiply lets the paper show through. */
+.csx .sc-logos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.csx .sc-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2.5cqi, 24px);
+}
+
+.csx .sc-type-card {
+  padding: clamp(16px, 3cqi, 24px);
+  background: #fffdf6;
+  border: 1px solid var(--rule);
+  box-shadow: 4px 5px 0 #3c321e1f;
+}
+
+.csx .sc-type-card > p:last-child {
+  margin: 14px 0 0;
+}
+
+.csx .sc-type-role {
+  margin: 0 0 14px;
+  color: #ff4200;
+  font: 400 1rem/1 Determination, 'Pixelify Sans', monospace;
+}
+
+.csx .sc-type-sample {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(22px, 4cqi, 34px);
+}
+
+.csx .sc-type-han {
+  margin: 0 0 12px;
+  color: #17181a;
+  font: 500 clamp(1.3rem, 3cqi, 1.75rem)/1.1 'Noto Sans JP', 'Source Han Sans', sans-serif;
+}
+
+.csx .sc-type-han span {
+  margin-left: .3em;
+}
+
+@container (max-width: 559.98px) {
+  .csx .sc-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Color chips like paint swatches: two accents, then the neutral scale. */
+.csx .sc-colors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 1.6cqi, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csx .sc-chip {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  padding: 6px 6px 10px;
+  background: #fffdf6;
+  border: 1px solid var(--rule);
+  box-shadow: 4px 5px 0 #3c321e1f;
+}
+
+.csx .sc-chip span {
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  background: var(--c);
+  border: 1px solid #00000014;
+}
+
+.csx .sc-chip--big {
+  grid-column: span 3;
+}
+
+.csx .sc-chip--big span {
+  aspect-ratio: 2.4;
+}
+
+.csx .sc-chip b {
+  font-weight: 600;
+  font-size: .95rem;
+  line-height: 1.2;
+}
+
+.csx .sc-chip code {
+  color: #59645d;
+  font: 400 .95rem/1.3 Determination, 'Pixelify Sans', monospace;
+}
+
+.csx .sc-colors .sc-chip:not(.sc-chip--big) {
+  grid-column: span 1;
+}
+
+/* Neutrals: four in a row under the two accents. */
+.csx .sc-colors {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.csx .sc-chip--big {
+  grid-column: span 6;
+}
+
+.csx .sc-colors .sc-chip:not(.sc-chip--big) {
+  grid-column: span 3;
+}
+
+@container (max-width: 559.98px) {
+  .csx .sc-colors .sc-chip:not(.sc-chip--big) {
+    grid-column: span 6;
+  }
+}
+
+/* Wireframes: twelve spreads, four across (two on phones). */
+.csx .sc-wireframes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2cqi, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csx .sc-wireframes img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  box-shadow: 3px 4px 0 #3c321e1f;
+}
+
+@container (max-width: 559.98px) {
+  .csx .sc-wireframes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* No card behind the logo set, so the multiply blend reaches the paper. */
+.csx .sc-logos {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* The logo set and type samples sit straight on the paper: no frame. */
+.csx .csx-wide-figure .sc-logos img,
+.csx .csx-wide-figure .sc-type-sample {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Phones: neutral chips two across, with short swatches. */
+@container (max-width: 559.98px) {
+  .csx .sc-colors .sc-chip:not(.sc-chip--big) span {
+    aspect-ratio: 2.4;
+  }
+}
