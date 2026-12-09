@@ -5,8 +5,9 @@
      1. groups photos into chapters (by "chapter" in captions.json, or by
         shoot) and lays them out a few to a page, with tape or photo
         corners, a caption, and a sticker or two in the gaps
-     2. turns the pages with StPageFlip (assets/page-flip.browser.js, MIT):
-        two-page spreads on desktop, one page on phones
+     2. shows them on a pixel book (assets/gallery/book/book-frames.webp,
+        nine frames) and plays frames 2-9 on each page turn. Desktop shows
+        the spread; phones zoom to one page and pan across the spread
      3. the pixel magnifying glass (hover, or press and hold on touch)
      4. the photo viewer (click or tap a photo; arrows, swipe, Esc)
    Page positions are in cqw: 1 = 1% of the page's width.
@@ -14,10 +15,13 @@
 (() => {
   const photos = [...(window.GALLERY_PHOTOS || [])].sort((a, b) => a.date.localeCompare(b.date));
   const root = document.querySelector('.sb');
-  if (!root || !photos.length || !window.St?.PageFlip) return;
+  if (!root || !photos.length) return;
 
-  const stage = root.querySelector('.sb-stage');
-  const desk = root.querySelector('.sb-desk');
+  const view = root.querySelector('.bk-view');
+  const bk = root.querySelector('.bk');
+  const leftEl = root.querySelector('.bk-left');
+  const rightEl = root.querySelector('.bk-right');
+  const stage = view;
   const prevBtn = root.querySelector('.sb-prev');
   const nextBtn = root.querySelector('.sb-next');
   const count = root.querySelector('.sb-count');
@@ -29,7 +33,11 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-  const RATIO = 0.72;            // page width ÷ height
+  // The book art (in art pixels): 270 x 181 per frame, with a writable
+  // area of 115 x 141 on each page.
+  const ART_W = 270;
+  const ART_H = 181;
+  const RATIO = 115 / 141;       // page width ÷ height
   const PAGE_H = 100 / RATIO;    // page height in cqw
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
@@ -88,7 +96,7 @@
 
   const size = (p) => {
     const ratio = p.w / p.h;
-    const w = ratio > 1.15 ? 50 : ratio < 0.87 ? 36 : 42;
+    const w = ratio > 1.15 ? 48 : ratio < 0.87 ? 34 : 40;
     return { w, h: (w - 3.2) / ratio + 1.6 + 7 };   // print border + caption strip
   };
 
@@ -96,13 +104,14 @@
   // partway down a page when there's room for its heading and first photo;
   // otherwise it (or the next photo) starts a fresh page. Max three photos.
   const HEAD_H = 22;
-  const BOTTOM = PAGE_H - 11;
-  const pages = [{ type: 'cover' }, { type: 'contents' }];
+  const BOTTOM = PAGE_H - 8;
+  const EDGE = 5;   // side margin
+  const pages = [{ type: 'contents' }];
   let page = null;
   let n = 0;   // running photo count, for variety
 
   const newPage = () => {
-    page = { type: 'photos', items: [], heads: [], prev: null, cursor: 10, bottom: 10, flip: pages.length % 2 };
+    page = { type: 'photos', items: [], heads: [], prev: null, cursor: 6, bottom: 6, flip: pages.length % 2 };
     pages.push(page);
   };
 
@@ -112,14 +121,14 @@
       const needsHead = k === 0;
       const spotOn = () => {
         if (needsHead) {
-          const headY = page.items.length ? page.bottom + 5 : 8;
+          const headY = page.items.length ? page.bottom + 5 : 4;
           return { headY, y: headY + HEAD_H };
         }
         const last = page.prev;
         if (!last) return { y: page.cursor };
         // Side by side (and flush to the edges) only when both fit across,
         // so a photo never covers the caption of the one before it.
-        const besides = last.w + s.w <= 86;
+        const besides = last.w + s.w <= 100 - EDGE * 2 - 4;
         return { y: last.y + last.h * (besides ? 0.56 : 1) + 4, flush: besides };
       };
       let spot = page && page.items.length < 3 ? spotOn() : null;
@@ -135,12 +144,12 @@
       const left = (page.items.length + page.flip) % 2 === 0;
       if (spot.flush) {
         const last = page.prev;
-        last.x = last.x < 50 ? 7 : 100 - 7 - last.w;
+        last.x = last.x + last.w / 2 < 50 ? EDGE : 100 - EDGE - last.w;
       }
       const nudge = spot.flush ? 0 : (n * 5) % 7;
       const item = {
         p, ...s, y: spot.y,
-        x: left ? 7 + nudge : 100 - 7 - s.w - nudge,
+        x: left ? EDGE + nudge : 100 - EDGE - s.w - nudge,
         tilt: TILTS[n % TILTS.length],
         tape: n % 3 !== 1 ? TAPES[n % TAPES.length] : null,
       };
@@ -160,7 +169,7 @@
       it.w = Math.min(it.w * 1.3, ratio < 0.87 ? 50 : 68);
       it.h = (it.w - 3.2) / ratio + 1.6 + 7;
       it.x = (100 - it.w) / 2 + (it.tilt > 0 ? 3 : -3);
-      it.y = Math.max(10, (PAGE_H - it.h) / 2 - 6);
+      it.y = Math.max(6, (PAGE_H - it.h) / 2 - 3);
       pg.bottom = it.y + it.h;
       return;
     }
@@ -169,17 +178,16 @@
     pg.bottom += shift;
   });
 
-  // Spreads need an even number of inside pages (everything but the covers).
-  if ((pages.length - 1) % 2) pages.push({ type: 'notes' });
-  pages.push({ type: 'back' });
+  // Every spread has two pages.
+  if (pages.length % 2) pages.push({ type: 'notes' });
 
   // Stickers go in open spots that don't cover a photo or heading.
-  const SPOTS = [[76, 9, 13], [80, 117, 12], [7, 119, 11], [8, 8, 12], [82, 64, 10], [6, 70, 10], [44, 122, 10], [70, 34, 11], [40, 6, 10]];
+  const SPOTS = [[78, 4, 13], [80, 98, 12], [6, 99, 11], [5, 4, 12], [83, 56, 10], [4, 60, 10], [44, 103, 10], [72, 28, 11], [42, 3, 10]];
   const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   pages.forEach((page, i) => {
     if (page.type !== 'photos' && page.type !== 'notes') return;
     const taken = (page.items || []).map((it) => ({ x: it.x - 2, y: it.y - 4, w: it.w + 4, h: it.h + 6 }));
-    (page.heads || []).forEach((hd) => taken.push({ x: 5, y: hd.y - 2, w: 90, h: HEAD_H }));
+    (page.heads || []).forEach((hd) => taken.push({ x: 3, y: hd.y - 2, w: 94, h: HEAD_H }));
     page.stickers = [];
     const want = page.type === 'notes' || page.items.length === 1 ? 3 : 1 + (i % 2);
     for (const [x, y, w] of SPOTS) {
@@ -199,22 +207,13 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   function drawPage(page, i) {
-    const el = document.createElement('div');
-    el.className = `sb-page ${i % 2 ? 'is-left' : 'is-right'}`;
+    if (!page) return '';
     let html = '';
-    if (page.type === 'cover' || page.type === 'back') {
-      el.classList.add('sb-cover', page.type === 'back' ? 'sb-back' : 'sb-front');
-      el.dataset.density = 'hard';
-      const loupeArt = document.querySelector('.gal-loupe-frame')?.outerHTML || '';
-      html = page.type === 'cover'
-        ? `<div class="sb-cover-label"><span class="sb-sticker">${stickerSvg('star')}</span><h2>Through the Loupe.</h2><p>Photographs, ${esc(photos[0].date.slice(0, 4))}–${esc(photos[photos.length - 1].date.slice(0, 4))}</p></div>
-           <div class="sb-cover-loupe" aria-hidden="true">${loupeArt}</div>`
-        : '<p>Sebastian Vega</p>';
-    } else if (page.type === 'contents') {
+    if (page.type === 'contents') {
       html = `<div class="sb-contents"><h2>Contents</h2><ol>${chapters.map((c) =>
-        `<li><button type="button" class="sb-link" data-page="${c.page}"><span>${esc(c.title)}</span><span>${c.page}</span></button></li>`).join('')}</ol>
+        `<li><button type="button" class="sb-link" data-page="${c.page}"><span>${esc(c.title)}</span><span>${c.page + 1}</span></button></li>`).join('')}</ol>
         <h3>By Color</h3><ul class="sb-swatches">${[...photos].sort((a, b) => a.hue - b.hue).map((p) =>
-        `<li><button type="button" class="sb-swatch" data-photo="${esc(p.id)}" style="--swatch:${p.colors[0]}" aria-label="${esc(p.title)}, page ${pageOf.get(p.id)}"></button></li>`).join('')}</ul></div>`;
+        `<li><button type="button" class="sb-swatch" data-photo="${esc(p.id)}" style="--swatch:${p.colors[0]}" aria-label="${esc(p.title)}, page ${pageOf.get(p.id) + 1}"></button></li>`).join('')}</ul></div>`;
     } else if (page.type === 'notes') {
       html = '<p class="sb-notes">More pages soon.</p>';
     } else {
@@ -226,7 +225,7 @@
         const label = `${p.title}, ${longDate(p)}${p.place ? `, ${p.place}` : ''}. Open photo.`;
         html += `<button type="button" class="sb-photo" data-photo="${esc(p.id)}" aria-label="${esc(label)}"
           style="left:${it.x}cqw;top:${it.y}cqw;width:${it.w}cqw;--tilt:${it.tilt}deg;--swatch:${p.colors[0]}">
-          <img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" draggable="false">
+          <img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" decoding="async" draggable="false">
           <span class="sb-cap">${esc(p.place || p.title)} · ${esc(shortDate(p))}</span>
           ${it.tape ? `<span class="sb-tape" style="--tape:${it.tape};--tape-tilt:${-it.tilt * 1.4}deg"></span>` : '<span class="sb-corners"></span>'}
         </button>`;
@@ -235,145 +234,170 @@
     (page.stickers || []).forEach((s, k) => {
       html += `<span class="sb-sticker" style="left:${s.x}cqw;top:${s.y}cqw;width:${s.w}cqw;--tilt:${(k % 2 ? 8 : -10) + i}deg">${stickerSvg(s.name)}</span>`;
     });
-    if (i > 0 && i < pages.length - 1) html += `<span class="sb-folio" aria-hidden="true">${i}</span>`;
-    el.innerHTML = html;
-    return el;
+    html += `<span class="sb-folio" aria-hidden="true">${i + 1}</span>`;
+    return html;
   }
+
+  let suppressClick = false;
+  let hold = null;
 
   /* ---------- 2. The book ---------- */
-  let book = null;
-  let pageEls = [];
   const TOTAL = pages.length;
+  const SPREADS = TOTAL / 2;
+  const FRAME_MS = 62;           // time per page-turn frame
+  const TURN = [1, 2, 3, 4, 5, 6, 7, 8];   // frames 2-9 of the art (0 = open book)
+  let spread = 0;                // which pair of pages is open
+  let half = 0;                  // phones: 0 = left page, 1 = right page
+  let single = false;            // phones show one page at a time
+  let busy = false;
 
-  function fitStage() {
+  // Fit the book to the screen. Whole-number pixel sizes keep the art
+  // crisp, so round down unless that would waste a lot of space.
+  function fit() {
     const controls = root.querySelector('.sb-controls').offsetHeight || 56;
-    // Room for the leather cover around the pages (see --sb-rim in the CSS).
-    const rim = parseFloat(getComputedStyle(root).getPropertyValue('--sb-rim')) || 16;
-    const availH = Math.max(300, innerHeight - header.offsetHeight - controls - 56 - rim * 3.2);
-    const availW = root.clientWidth - rim * 2;
-    const spread = innerWidth >= 700 && availW >= 660;
-    const width = Math.floor(Math.min(availW, availH * RATIO * (spread ? 2 : 1)));
-    desk.style.width = `${width}px`;
-    root.dataset.layout = spread ? 'spread' : 'single';
-    return spread;
+    const availW = root.clientWidth;
+    const availH = Math.max(260, innerHeight - header.offsetHeight - controls - 48);
+    single = innerWidth < 700;
+    const artW = single ? ART_W / 2 : ART_W;
+    let s = Math.min(availW / artW, availH / ART_H);
+    if (Math.abs(Math.round(s) - s) < 0.03) s = Math.round(s);   // a hair off a whole number
+    else if (Math.floor(s) >= s * 0.86) s = Math.floor(s);
+    root.style.setProperty('--s', s);
+    view.style.width = `${artW * s}px`;
+    view.style.height = `${ART_H * s}px`;
+    root.dataset.layout = single ? 'single' : 'spread';
+    pan(false);
   }
 
-  function label(i) {
-    if (i <= 0) return 'Cover';
-    if (i >= TOTAL - 1) return 'Back Cover';
-    if (book.getOrientation() === 'landscape') return `Pages ${i}–${Math.min(i + 1, TOTAL - 2)}`;
-    return `Page ${i}`;
+  function pan(animate = true) {
+    bk.style.transition = animate ? '' : 'none';
+    bk.style.transform = single && half ? `translateX(-${(ART_W / 2) * parseFloat(root.style.getPropertyValue('--s'))}px)` : '';
+    if (!animate) { void bk.offsetWidth; bk.style.transition = ''; }
+  }
+
+  function render() {
+    leftEl.innerHTML = drawPage(pages[spread * 2], spread * 2);
+    rightEl.innerHTML = drawPage(pages[spread * 2 + 1], spread * 2 + 1);
+    // On phones, only the page in view takes keyboard focus.
+    leftEl.inert = single && half === 1;
+    rightEl.inert = single && half === 0;
+    refreshUi();
+    // Fetch the next spread's photos early so turning feels instant.
+    [pages[spread * 2 + 2], pages[spread * 2 + 3]].forEach((pg) =>
+      (pg?.items || []).forEach((it) => { new Image().src = it.p.thumb; }));
   }
 
   function refreshUi() {
-    const i = book.getCurrentPageIndex();
-    root.dataset.at = i <= 0 ? 'start' : i >= TOTAL - 1 ? 'end' : 'middle';
-    count.textContent = label(i);
-    prevBtn.disabled = i <= 0;
-    nextBtn.disabled = i >= TOTAL - 1;
+    const first = spread * 2 + 1;
+    count.textContent = single ? `Page ${first + half} of ${TOTAL}` : `Pages ${first}–${first + 1} of ${TOTAL}`;
+    prevBtn.disabled = spread === 0 && (!single || half === 0);
+    nextBtn.disabled = spread === SPREADS - 1 && (!single || half === 1);
   }
 
-  const next = () => (reduced.matches ? book.turnToNextPage() : book.flipNext());
-  const prev = () => (reduced.matches ? book.turnToPrevPage() : book.flipPrev());
-  const goTo = (i) => {
-    if (reduced.matches) { book.turnToPage(i); refreshUi(); } else book.flip(i);
-  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  function build() {
-    const spread = fitStage();
-    const start = book ? book.getCurrentPageIndex() : 0;
-    if (book) book.destroy();
-    stage.innerHTML = '';
-    const bookEl = document.createElement('div');
-    bookEl.className = 'sb-book';
-    stage.append(bookEl);
-    pageEls = pages.map((page, i) => drawPage(page, i));
-    pageEls.forEach((el) => bookEl.append(el));
-
-    book = new window.St.PageFlip(bookEl, {
-      width: 720,
-      height: Math.round(720 / RATIO),
-      size: 'stretch',
-      minWidth: 280,
-      maxWidth: 1200,
-      minHeight: 200,
-      maxHeight: 2000,
-      showCover: true,
-      usePortrait: true,
-      autoSize: true,
-      drawShadow: true,
-      maxShadowOpacity: 0.35,
-      flippingTime: reduced.matches ? 1 : 800,
-      showPageCorners: !reduced.matches,
-      useMouseEvents: !reduced.matches,
-      mobileScrollSupport: true,
-      swipeDistance: 30,
-      startPage: start,
+  // Turn to another spread: hide the pages, play the frames (backwards when
+  // going back), then show the new pages.
+  async function turn(to, dir) {
+    busy = true;
+    hideLoupe();
+    const quick = reduced.matches;
+    if (!quick) {
+      (dir > 0 ? rightEl : leftEl).classList.add('is-hidden');
+      const frames = dir > 0 ? TURN : [...TURN].reverse();
+      for (let k = 0; k < frames.length; k++) {
+        bk.style.setProperty('--frame', frames[k]);
+        // Once the turning page crosses the spine, the other page is covered too.
+        if (k === 4) (dir > 0 ? leftEl : rightEl).classList.add('is-hidden');
+        await wait(FRAME_MS);
+      }
+      bk.style.setProperty('--frame', 0);
+    }
+    spread = to;
+    render();
+    [leftEl, rightEl].forEach((el) => {
+      el.classList.remove('is-hidden');
+      if (!quick) { el.classList.remove('is-entering'); void el.offsetWidth; el.classList.add('is-entering'); }
     });
-    bookEl.style.minWidth = '0';
-    book.loadFromHTML(pageEls);
-    if (!spread && book.getOrientation() === 'landscape') book.update();
-    root.scrapbook = book;   // handy in the browser console
-    book.on('flip', refreshUi);
-    book.on('changeOrientation', refreshUi);
-    book.on('changeState', (e) => {
-      if (e.data === 'flipping') { root.dataset.at = 'middle'; hideLoupe(); }
-    });
-    refreshUi();
+    busy = false;
   }
 
-  prevBtn.addEventListener('click', () => book && prev());
-  nextBtn.addEventListener('click', () => book && next());
+  async function next() {
+    if (busy) return;
+    if (single && half === 0) { half = 1; pan(); render(); return; }
+    if (spread >= SPREADS - 1) return;
+    if (single) { half = 0; pan(); }
+    await turn(spread + 1, 1);
+  }
+
+  async function prev() {
+    if (busy) return;
+    if (single && half === 1) { half = 0; pan(); render(); return; }
+    if (spread <= 0) return;
+    if (single) { half = 1; pan(); }
+    await turn(spread - 1, -1);
+  }
+
+  // Jump to a page (contents, color index, closing the viewer).
+  async function goTo(pageIndex) {
+    if (busy) return;
+    const to = Math.floor(pageIndex / 2);
+    const toHalf = pageIndex % 2;
+    if (single && half !== toHalf) { half = toHalf; pan(); }
+    if (to !== spread) await turn(to, to > spread ? 1 : -1);
+    else render();
+  }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
 
   // Contents links and the color index.
-  stage.addEventListener('click', (e) => {
+  view.addEventListener('click', async (e) => {
     const link = e.target.closest('.sb-link');
     const swatch = e.target.closest('.sb-swatch');
     if (link) {
-      goTo(+link.dataset.page);
-      status.textContent = `Turned to page ${link.dataset.page}.`;
+      await goTo(+link.dataset.page);
+      status.textContent = `Turned to page ${+link.dataset.page + 1}.`;
     } else if (swatch) {
       const id = swatch.dataset.photo;
-      goTo(pageOf.get(id));
-      setTimeout(() => {
-        const found = stage.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`);
-        if (!found) return;
-        found.classList.remove('is-found');
-        void found.offsetWidth;
-        found.classList.add('is-found');
-      }, reduced.matches ? 50 : 850);
-      status.textContent = `Turned to page ${pageOf.get(id)}.`;
+      await goTo(pageOf.get(id));
+      const found = view.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`);
+      if (found) { found.classList.remove('is-found'); void found.offsetWidth; found.classList.add('is-found'); }
+      status.textContent = `Turned to page ${pageOf.get(id) + 1}.`;
     }
   });
 
-  // Reduced motion: click either half or swipe to change page instantly.
-  stage.addEventListener('click', (e) => {
-    if (!reduced.matches || !book || e.target.closest('button')) return;
-    const r = stage.getBoundingClientRect();
-    (e.clientX - r.left < r.width / 2 ? prev : next)();
-  });
-
+  // Arrow keys while the book is on screen; swipes on touch screens.
   let visible = false;
   new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= 0.4; },
-    { threshold: [0, 0.4, 1] }).observe(stage);
+    { threshold: [0, 0.4, 1] }).observe(view);
   document.addEventListener('keydown', (e) => {
-    if (!book || !visible || viewer.open) return;
+    if (!visible || viewer.open) return;
+    if (e.target.closest?.('input, textarea, select')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
   });
+  let swipeStart = null;
+  view.addEventListener('touchstart', (e) => {
+    swipeStart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  view.addEventListener('touchend', (e) => {
+    if (!swipeStart || hold || suppressClick) { swipeStart = null; return; }
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swipeStart.x;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - swipeStart.y) * 1.4) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 400);
+      (dx < 0 ? next : prev)();
+    }
+    swipeStart = null;
+  }, { passive: true });
 
   let resizeTimer = 0;
   addEventListener('resize', () => {
-    if (!book) return;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const was = root.dataset.layout === 'spread';
-      const spread = fitStage();
-      if (spread !== was) build();
-      else { book.update(); refreshUi(); }
-    }, 100);
+    resizeTimer = setTimeout(() => { fit(); render(); }, 100);
   });
-  reduced.addEventListener('change', () => { if (book) build(); });
 
   /* ---------- 3. The magnifying glass ---------- */
   let loupeItem = null;
@@ -414,7 +438,8 @@
     loupeItem = null;
   }
 
-  build();
+  fit();
+  render();
 
   let mouse = null;
   stage.addEventListener('pointermove', (e) => {
@@ -434,10 +459,8 @@
   if (finePointer.matches) root.classList.add('has-loupe');
 
   // Touch: press and hold a photo; the glass appears above your finger.
-  // Listeners sit on the stage in the capture phase so a held finger never
-  // reaches the page-turning code.
-  let hold = null;
-  let suppressClick = false;
+  // Listeners sit on the book in the capture phase so a held finger never
+  // counts as a swipe.
   stage.addEventListener('touchstart', (e) => {
     const item = e.target.closest('.sb-photo');
     if (!item || e.touches.length > 1) return;
@@ -467,7 +490,11 @@
   const endHold = (e) => {
     if (!hold) return;
     clearTimeout(hold.timer);
-    if (hold.on) { suppressClick = true; e.stopPropagation(); }
+    if (hold.on) {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 400);
+      e.stopPropagation();
+    }
     hold = null;
     hideLoupe();
   };
@@ -515,17 +542,10 @@
     if (e.key === 'ArrowLeft') show(current - 1);
   });
   // On close, turn the book to the photo you ended on and focus it.
-  viewer.addEventListener('close', () => {
+  viewer.addEventListener('close', async () => {
     const id = readingOrder[current].id;
-    const target = pageOf.get(id);
-    const here = book.getCurrentPageIndex();
-    const onSpread = book.getOrientation() === 'landscape'
-      ? target === here || target === here + 1 || target === here - 1
-      : target === here;
-    const focus = () => stage.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
-    if (onSpread) { focus(); return; }
-    goTo(target);
-    setTimeout(focus, reduced.matches ? 50 : 850);
+    await goTo(pageOf.get(id));
+    view.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   });
 
   let swipe = null;

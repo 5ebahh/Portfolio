@@ -1,29 +1,21 @@
 /* =====================================================================
    GALLERY.CSS — the photography page (gallery.html)
-   A pixel scrapbook: photos taped or cornered onto paper pages, a few
-   stickers, and a chapter for each shoot. gallery.js builds the pages and
-   StPageFlip turns them (two pages on desktop, one on phones).
+   A pixel scrapbook: photos taped or cornered onto the pages of a pixel
+   book, a few stickers, and a chapter for each shoot. gallery.js fills the
+   pages and plays the page-turn frames (two pages on desktop; on phones
+   the view zooms to one page and pans across the spread).
    Everything on a page is sized in cqw (1% of the page's width), so the
    layout scales with the book.
 
    Change these to restyle the page:
      --gal-zoom    how much the magnifying glass enlarges (also read by JS)
      --gal-loupe   size of the magnifying glass
-     --sb-paper    page colour
-     --sb-leather  cover colour
-     --sb-rim      how far the leather cover shows around the pages
+     The book art itself is assets/gallery/book/book-frames.webp.
    ===================================================================== */
 .gallery-page {
   --gal-zoom: 2.6;
   --gal-loupe: clamp(120px, 9vw, 168px);
   --gal-pixel: Determination, 'Pixelify Sans', monospace;
-  --sb-paper: #ead7b1;
-  --sb-paper-line: #d3b98c;
-  --sb-paper-light: #f4e6c8;
-  --sb-leather: #6b3326;
-  --sb-leather-dark: #4a2119;
-  --sb-leather-light: #8c4636;
-  --sb-outline: #24140f;
 }
 
 .gallery-main {
@@ -78,103 +70,63 @@
   transform: rotate(-1.5deg);
 }
 
-/* ---------- The book ---------- */
+/* ---------- The book ----------
+   The art is a strip of nine 270 x 181 pixel frames. --s is how many
+   screen pixels one art pixel takes (set by gallery.js to fit the screen).
+   Positions below are in art pixels times --s. */
 .sb {
-  --sb-rim: clamp(10px, 1.3vw, 22px);
-  --px: max(2px, calc(var(--sb-rim) / 6));   /* one "pixel" of the book art */
+  --s: 3;
   width: min(100% - 40px, 1320px);
   margin: clamp(24px, 3vw, 40px) auto 0;
 }
 
-.sb-desk {
+.bk-view {
   position: relative;
-  margin: var(--sb-rim) auto 0;
+  margin-inline: auto;
+  overflow: hidden;
 }
 
-.sb-stage {
+.bk {
+  --frame: 0;
   position: relative;
-  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+  width: calc(270px * var(--s));
+  height: calc(181px * var(--s));
+  background: url("gallery/book/book-frames.webp") no-repeat;
+  background-size: calc(2430px * var(--s)) calc(181px * var(--s));
+  background-position: calc(-270px * var(--s) * var(--frame)) 0;
+  image-rendering: pixelated;
+  transition: transform .56s cubic-bezier(.45, 0, .2, 1);
 }
 
-/* ---------- The leather book around the pages ---------- */
-.sb-shell {
+/* The writable area of each page in the art. */
+.bk-page {
   position: absolute;
-  left: calc(var(--sb-rim) * -1);
-  right: calc(var(--sb-rim) * -1);
-  top: calc(var(--sb-rim) * -.7);
-  bottom: calc(var(--sb-rim) * -2.2);
-  background:
-    /* stitched band along the bottom of the cover */
-    repeating-linear-gradient(90deg, var(--sb-leather-dark) 0 var(--px), transparent var(--px) calc(var(--px) * 22)) bottom / 100% calc(var(--sb-rim) * .9) no-repeat,
-    linear-gradient(var(--sb-leather-dark), var(--sb-leather-dark)) bottom / 100% calc(var(--sb-rim) * .9) no-repeat,
-    /* a lighter strip down the left edge */
-    linear-gradient(90deg, var(--sb-leather-light) 0 calc(var(--px) * 2), transparent calc(var(--px) * 2)),
-    var(--sb-leather);
-  box-shadow:
-    0 0 0 var(--px) var(--sb-outline),
-    var(--px) calc(var(--px) * 3) 0 var(--px) #24140f40;
-  /* stepped pixel corners */
-  clip-path: polygon(
-    0 calc(var(--px) * 3), var(--px) calc(var(--px) * 3), var(--px) var(--px), calc(var(--px) * 3) var(--px), calc(var(--px) * 3) 0,
-    calc(100% - var(--px) * 3) 0, calc(100% - var(--px) * 3) var(--px), calc(100% - var(--px)) var(--px), calc(100% - var(--px)) calc(var(--px) * 3), 100% calc(var(--px) * 3),
-    100% calc(100% - var(--px) * 3), calc(100% - var(--px)) calc(100% - var(--px) * 3), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px) * 3) calc(100% - var(--px)), calc(100% - var(--px) * 3) 100%,
-    calc(var(--px) * 3) 100%, calc(var(--px) * 3) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - var(--px) * 3), 0 calc(100% - var(--px) * 3));
-  transition: opacity .2s steps(3);
+  top: calc(19px * var(--s));
+  width: calc(115px * var(--s));
+  height: calc(141px * var(--s));
+  container-type: size;
+  color: var(--ink);
+  image-rendering: auto;
 }
 
-/* The page block's edges, peeking out under the pages. */
-.sb-edges {
-  position: absolute;
-  left: calc(var(--sb-rim) - var(--px));
-  right: calc(var(--sb-rim) - var(--px));
-  top: calc(100% - var(--sb-rim) * 1.75);
-  height: calc(var(--sb-rim) * .95);
-  background:
-    repeating-linear-gradient(0deg, var(--sb-paper-line) 0 var(--px), var(--sb-paper) var(--px) calc(var(--px) * 2)),
-    var(--sb-paper);
-  box-shadow: 0 var(--px) 0 var(--sb-outline);
+.bk-left { left: calc(16px * var(--s)); }
+.bk-right { left: calc(137px * var(--s)); }
+
+/* Page contents hide while a page is turning, and step back in after. */
+.bk-page.is-hidden { visibility: hidden; }
+.bk-page.is-entering { animation: bk-in .24s steps(3); }
+
+@keyframes bk-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
-/* Where the spine meets the bottom edge. */
-.sb-spine {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--px) * -1);
-  width: calc(var(--sb-rim) * 3.2);
-  height: calc(var(--sb-rim) * 2.2);
-  margin-left: calc(var(--sb-rim) * -1.6);
-  background: var(--sb-outline);
-  box-shadow: inset 0 var(--px) 0 #4a2a22;
-  clip-path: polygon(0 100%, 0 45%, 12% 45%, 12% 25%, 25% 25%, 25% 10%, 75% 10%, 75% 25%, 88% 25%, 88% 45%, 100% 45%, 100% 100%);
-}
-
-.sb-ribbon {
-  position: absolute;
-  left: calc(var(--sb-rim) + 9%);
-  top: calc(100% - var(--sb-rim) * 1.9);
-  width: calc(var(--px) * 7);
-  height: calc(var(--sb-rim) * 3.2);
-  background:
-    linear-gradient(90deg, #8e2d1e 0 var(--px), #c8452e var(--px) calc(100% - var(--px) * 2), #e0664a calc(100% - var(--px) * 2) calc(100% - var(--px)), #8e2d1e calc(100% - var(--px)));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--px) * 3), 0 100%);
-}
-
-/* The shell only shows while the book is open; a closed book is just its cover. */
-.sb[data-at="start"] .sb-shell,
-.sb[data-at="end"] .sb-shell { opacity: 0; }
-.sb[data-layout="single"] .sb-spine { display: none; }
-
-/* Closed, the cover sits on the right half of the spread: slide it to
-   the middle (and the back cover the other way). */
-.sb[data-layout="spread"][data-at="start"] .sb-stage { transform: translateX(-25%); }
-.sb[data-layout="spread"][data-at="end"] .sb-stage { transform: translateX(25%); }
 
 .sb-controls {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: calc(var(--sb-rim) * 2.2 + 26px);
+  margin-top: 18px;
 }
 
 .sb-btn,
@@ -215,57 +167,15 @@
   outline-offset: 3px;
 }
 
-/* ---------- Pages ---------- */
-.sb-page {
-  position: relative;
-  overflow: hidden;
-  container-type: size;
-  background-color: var(--sb-paper);
-  color: var(--ink);
-}
-
-/* Parchment: a thin double border line with a pixel dot in each corner. */
-.sb-page:not(.sb-cover)::before {
-  content: "";
-  position: absolute;
-  inset: 2.6cqw;
-  border: .55cqw solid var(--sb-paper-line);
-  box-shadow: inset 0 0 0 .55cqw var(--sb-paper-light);
-  pointer-events: none;
-}
-
-.sb-page:not(.sb-cover)::after {
-  content: "";
-  position: absolute;
-  inset: 4.6cqw;
-  --d: 1.1cqw;
-  background:
-    linear-gradient(var(--sb-paper-line), var(--sb-paper-line)) top left / var(--d) var(--d) no-repeat,
-    linear-gradient(var(--sb-paper-line), var(--sb-paper-line)) top right / var(--d) var(--d) no-repeat,
-    linear-gradient(var(--sb-paper-line), var(--sb-paper-line)) bottom left / var(--d) var(--d) no-repeat,
-    linear-gradient(var(--sb-paper-line), var(--sb-paper-line)) bottom right / var(--d) var(--d) no-repeat;
-  pointer-events: none;
-}
-
-/* Stepped (pixel) shading toward the spine. (A page can't use cqw for
-   its own background, so these are % of its width.) */
-.sb-page.is-left {
-  background-image: linear-gradient(270deg, #c6a87b 0 1.1%, #d5bb90 1.1% 2.2%, #dfc79f 2.2% 3.3%, transparent 3.3%);
-}
-
-.sb-page.is-right {
-  background-image: linear-gradient(90deg, #c6a87b 0 1.1%, #d5bb90 1.1% 2.2%, #dfc79f 2.2% 3.3%, transparent 3.3%);
-}
-
 .sb-folio {
   position: absolute;
-  bottom: 6cqw;
+  bottom: 3cqw;
   font: 400 max(11px, 2.8cqw)/1 var(--gal-pixel);
   color: var(--muted);
 }
 
-.sb-page.is-left .sb-folio { left: 8cqw; }
-.sb-page.is-right .sb-folio { right: 8cqw; }
+.bk-left .sb-folio { left: 5cqw; }
+.bk-right .sb-folio { right: 5cqw; }
 
 /* Chapter heading */
 .sb-head {
@@ -381,7 +291,7 @@
 /* ---------- Contents page ---------- */
 .sb-contents {
   position: absolute;
-  inset: 8cqw 8cqw 12cqw;
+  inset: 5cqw 5cqw 9cqw;
 }
 
 .sb-contents h2 {
@@ -433,7 +343,7 @@
 
 .sb-swatches {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 1.4cqw;
   margin: 0;
   padding: 0;
@@ -451,97 +361,6 @@
 }
 
 .sb-swatch:hover { transform: translateY(-.6cqw); }
-
-/* ---------- Covers ---------- */
-.sb-page.sb-cover {
-  background-color: var(--sb-leather);
-  background-image:
-    linear-gradient(90deg, var(--sb-leather-dark) 0 2%, var(--sb-leather-light) 2% 3%, transparent 3%);
-}
-
-.sb-page.sb-back {
-  background-image:
-    linear-gradient(270deg, var(--sb-leather-dark) 0 2%, var(--sb-leather-light) 2% 3%, transparent 3%);
-}
-
-/* Dark outline and an embossed border line. */
-.sb-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  box-shadow:
-    inset 0 0 0 1cqw var(--sb-outline),
-    inset 0 0 0 5cqw var(--sb-leather),
-    inset 0 0 0 5.8cqw #b0704f;
-  background: none;
-  pointer-events: none;
-}
-
-.sb-back::before {
-  box-shadow: inset 0 0 0 1cqw var(--sb-outline), inset 0 0 0 5cqw transparent, inset 0 0 0 5.8cqw #b0704f;
-}
-
-.sb-cover-label {
-  position: absolute;
-  left: 14cqw;
-  right: 14cqw;
-  top: 22cqw;
-  padding: 7cqw 6cqw 6cqw;
-  background: var(--sb-paper);
-  box-shadow:
-    0 0 0 .8cqw var(--sb-outline),
-    inset 0 0 0 1.6cqw var(--sb-paper),
-    inset 0 0 0 2.1cqw var(--sb-paper-line),
-    1.6cqw 1.6cqw 0 .8cqw #00000040;
-  text-align: center;
-}
-
-.sb-cover-label h2 {
-  margin: 0;
-  font: 400 max(26px, 9cqw)/1 salted, Gabarito, sans-serif;
-  color: var(--sb-leather);
-}
-
-.sb-cover-label p {
-  margin: 3cqw 0 0;
-  font: 400 max(12px, 3.4cqw)/1.2 var(--gal-pixel);
-  color: #6b4a35;
-}
-
-.sb-cover-loupe {
-  position: absolute;
-  left: 50%;
-  bottom: 16cqw;
-  width: 40cqw;
-  transform: translateX(-46%) rotate(-8deg);
-}
-
-.sb-cover-loupe svg {
-  position: static;
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(1cqw 1cqw 0 #00000040);
-}
-
-/* A sticker on the corner of the cover label. */
-.sb-cover-label .sb-sticker {
-  right: -5cqw;
-  top: -5cqw;
-  width: 13cqw;
-  --tilt: 12deg;
-}
-
-.sb-back p {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 10cqw;
-  margin: 0;
-  font: 400 max(11px, 3cqw)/1 var(--gal-pixel);
-  color: #fffdf6cc;
-  text-align: center;
-}
 
 /* Notes page (fills out the last spread) */
 .sb-notes {
@@ -721,6 +540,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gal-loupe,
-  .sb-stage { transition: none; }
+  .bk { transition: none; }
+  .bk-page.is-entering { animation: none; }
   .sb-photo.is-found { animation: none; outline: 3px solid var(--blue); }
 }
