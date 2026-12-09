@@ -303,8 +303,9 @@
   margin-top: 32px;
 }
 
+/* Two graphic design projects: two columns, like the UX row. */
 .work-page .work-design-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* LEVEL DIVIDERS: every card in a row shares the same five rows (image,
@@ -380,10 +381,6 @@
   background: #eee1d9;
 }
 
-.work-page .work-bauhaus .work-art {
-  background: #dfe5d7;
-}
-
 /* Mobile uses a single reading order. No essential information needs hover. */
 
 /* =====================================================================
@@ -391,10 +388,6 @@
    max-width: 1000px = tablets and small laptops; 767px = phones.
    ===================================================================== */
 @media (max-width: 1000px) {
-  .work-page .work-design-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .work-page .work-feature {
     grid-template-columns: 1fr 1fr;
   }

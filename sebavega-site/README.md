@@ -39,7 +39,7 @@ files, since files with the same name are replaced.
 | `gallery.html` | Photography (coming soon) |
 | `contact.html` | Contact (pixel desk with LinkedIn, Instagram and Resume buttons) |
 | `unitedairlines.html`, `yelp.html`, `cura.html` | UX case studies |
-| `scopemagazine.html`, `cinnamontoastpunk.html`, `bauhausai.html` | Graphic design case studies |
+| `scopemagazine.html`, `cinnamontoastpunk.html` | Graphic design case studies |
 
 ## The assets folder
 
@@ -127,7 +127,7 @@ with the page title, description and a 1200 x 630 image from `assets/og/`:
 
 - `home.png`: the pixel-paper card, used by the homepage, Work, Gallery and
   Contact pages.
-- `united.jpg`, `yelp.jpg`, `cura.jpg`, `scope.jpg`, `ctp.jpg`, `bauhaus.jpg`:
+- `united.jpg`, `yelp.jpg`, `cura.jpg`, `scope.jpg`, `ctp.jpg`:
   one per case study.
 
 The tags use full addresses (https://sebavega.com/...), so previews only work
@@ -138,7 +138,7 @@ so after changing an image, re-check the link there to refresh it.
 ## Project thumbnails
 
 The homepage favorites and Work page cards use the images in
-`assets/thumbs/` (united, yelp, cura, scope, ctp, bauhaus `.webp`).
+`assets/thumbs/` (united, yelp, cura, scope, ctp `.webp`).
 To swap one, replace the file with the same name.
 
 Frames always fill edge to edge without stretching; anything outside the
@@ -158,8 +158,6 @@ The Work page's featured United card has its own two covers:
 the `<picture>` in `work.html`; the frame shapes are in `work.css`. If you
 re-export either one at a different shape, update its `aspect-ratio` there.
 
-The graphic design case studies (Scope, Bauhaus) still have a few bracketed
-[add …] notes and a "Project context & draft notes" box to fill in or remove.
 
 ## Fonts
 
