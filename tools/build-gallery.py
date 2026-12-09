@@ -8,15 +8,16 @@ For every .jpg / .jpeg / .png / .webp / .tif in that folder it:
   * makes a thumbnail (640px on the long edge) and a full-size image
     (1800px on the long edge), both WebP at quality 80, in
     sebavega-site/assets/gallery/
-  * reads the date the photo was taken from its EXIF data
-    (falls back to the file's modified date)
+  * reads the date the photo was taken from its EXIF data, or from
+    "date" in captions.json (e.g. "2026-05-17" or "2026-05"); photos with
+    no date keep their file-name order
   * works out the photo's main color and a 4-color palette
   * writes sebavega-site/assets/gallery/photos.js, which gallery.html loads
 
 Optional captions: put a captions.json next to the photos, e.g.
     {
       "DSC_0412.jpg": {"title": "Lake Shore at Dusk", "place": "Chicago, IL",
-                       "chapter": "Summer on the Lake",
+                       "chapter": "Summer on the Lake", "date": "2026-07",
                        "alt": "Waves breaking under an orange sky"}
 "chapter" groups photos into a scrapbook section. Photos without one are
 grouped by shoot (taken within two weeks of each other) and the section
@@ -46,15 +47,16 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
-def taken_on(path, im):
+def taken_on(im):
+    """The EXIF date the photo was taken, as YYYY-MM-DD, or "" if none."""
     exif = im.getexif()
     raw = exif.get_ifd(0x8769).get(36867) or exif.get(306)  # DateTimeOriginal, DateTime
     if raw:
         try:
-            return dt.datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S")
+            return dt.datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S").strftime("%Y-%m-%d")
         except ValueError:
             pass
-    return dt.datetime.fromtimestamp(path.stat().st_mtime)
+    return ""
 
 
 def palette(im, n=4):
@@ -98,7 +100,13 @@ def main():
     photos = []
     for path in sorted(p for p in src.iterdir() if p.suffix.lower() in EXTS):
         im = Image.open(path)
-        when = taken_on(path, im)
+        cap = captions.get(path.name, {})
+        when = str(cap.get("date", "")) or taken_on(im)
+        if len(when) == 7:          # "2026-05" → first of the month
+            when += "-01"
+        # Big JPEGs: decode at a reduced size, which is much faster and
+        # still larger than the full-size output.
+        im.draft("RGB", (FULL_EDGE * 2, FULL_EDGE * 2))
         im = ImageOps.exif_transpose(im).convert("RGB")
         name = slug(path.stem)
         for edge, suffix in ((THUMB_EDGE, "-thumb"), (FULL_EDGE, "")):
@@ -106,13 +114,12 @@ def main():
             copy.thumbnail((edge, edge), Image.LANCZOS)
             copy.save(OUT / f"{name}{suffix}.webp", "WEBP", quality=QUALITY, method=6)
         colors, hsl = palette(im)
-        cap = captions.get(path.name, {})
         photos.append({
             "id": name,
             "thumb": f"assets/gallery/{name}-thumb.webp",
             "full": f"assets/gallery/{name}.webp",
             "w": im.width, "h": im.height,
-            "date": when.strftime("%Y-%m-%d"),
+            "date": when,
             "title": cap.get("title", path.stem),
             "place": cap.get("place", ""),
             "chapter": cap.get("chapter", ""),
@@ -120,9 +127,10 @@ def main():
             "colors": colors,
             "hue": round(sort_key(hsl), 4),
         })
-        print(f"  {path.name} -> {name}.webp  {when:%b %Y}  {colors[0]}")
+        print(f"  {path.name} -> {name}.webp  {when or 'no date'}  {colors[0]}")
 
-    photos.sort(key=lambda p: p["date"])
+    # Oldest first; undated photos (and ties) keep their file-name order.
+    photos.sort(key=lambda p: p["date"] or "9999")
     js = ("/* Built by tools/build-gallery.py. Do not edit by hand: re-run the script. */\n"
           "window.GALLERY_PHOTOS = " + json.dumps(photos, indent=1) + ";\n")
     (OUT / "photos.js").write_text(js)

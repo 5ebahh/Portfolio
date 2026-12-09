@@ -14,7 +14,8 @@
    Page positions are in cqw: 1 = 1% of the page's width.
    ===================================================================== */
 (() => {
-  const photos = [...(window.GALLERY_PHOTOS || [])].sort((a, b) => a.date.localeCompare(b.date));
+  // photos.js is already in order (oldest first, undated by file name).
+  const photos = [...(window.GALLERY_PHOTOS || [])];
   const root = document.querySelector('.sb');
   if (!root || !photos.length) return;
 
@@ -43,8 +44,9 @@
   const PAGE_H = 100 / RATIO;    // page height in cqw
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
-  const longDate = (p) => `${MONTHS[+p.date.slice(5, 7) - 1]} ${p.date.slice(0, 4)}`;
-  const shortDate = (p) => `${MONTHS[+p.date.slice(5, 7) - 1].slice(0, 3)} ${+p.date.slice(8, 10)}`;
+  // Photos may have no date (""): then these give "" and it's left out.
+  const longDate = (p) => (p.date ? `${MONTHS[+p.date.slice(5, 7) - 1]} ${p.date.slice(0, 4)}` : '');
+  const shortDate = (p) => (p.date ? `${MONTHS[+p.date.slice(5, 7) - 1].slice(0, 3)} ${+p.date.slice(8, 10)}` : '');
   const byId = new Map(photos.map((p) => [p.id, p]));
 
   /* ---------- Pixel stickers ----------
@@ -277,7 +279,7 @@
       });
       page.items.forEach((it) => {
         const p = it.p;
-        const label = `${p.title}, ${longDate(p)}${p.place ? `, ${p.place}` : ''}. Open photo.`;
+        const label = `${[p.title, longDate(p), p.place].filter(Boolean).join(', ')}. Open photo.`;
         html += `<button type="button" class="sb-photo" data-photo="${esc(p.id)}" aria-label="${esc(label)}"
           style="left:${it.x}cqw;top:${it.y}cqw;width:${it.w}cqw;--tilt:${it.tilt}deg;--swatch:${p.colors[0]}">
           <img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" decoding="async" draggable="false">

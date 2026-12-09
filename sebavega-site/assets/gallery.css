@@ -51,18 +51,6 @@
   text-wrap: pretty;
 }
 
-/* DRAFT: delete this rule with the line in gallery.html. */
-.gal-draft {
-  display: inline-block;
-  padding: 3px 8px;
-  font: 400 14px/1.2 var(--gal-pixel);
-  letter-spacing: 0;
-  text-transform: none;
-  color: #a4462c;
-  border: 2px dashed currentColor;
-  transform: rotate(-1.5deg);
-}
-
 /* ---------- The book ----------
    The art is a strip of nine 270 x 181 pixel frames. --s is how many
    screen pixels one art pixel takes (set by gallery.js to fit the screen).
