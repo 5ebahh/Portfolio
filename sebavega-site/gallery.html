@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Photography — Coming Soon — Sebastian Vega</title>
+    <title>Photography — Sebastian Vega</title>
     <meta name="description" content="Sebastian Vega — design and photography portfolio.">
     <!-- Link previews (Open Graph / social cards): what sites like LinkedIn, iMessage,
          Discord and forums show when this page is shared. Image is 1200 x 630 in assets/og/. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Sebastian Vega">
-    <meta property="og:title" content="Photography — Coming Soon — Sebastian Vega">
+    <meta property="og:title" content="Photography — Sebastian Vega">
     <meta property="og:description" content="Sebastian Vega — design and photography portfolio.">
     <meta property="og:url" content="https://sebavega.com/gallery">
     <meta property="og:image" content="https://sebavega.com/assets/og/home.png">
@@ -31,8 +31,11 @@
          date on every page (find and replace "?v=2026-12-09b"). -->
     <link rel="stylesheet" href="assets/styles.css?v=2026-12-09b">
     <script src="assets/site.js?v=2026-12-09b" defer></script>
+    <link rel="stylesheet" href="assets/gallery.css?v=2026-12-09b">
+    <script src="assets/gallery/photos.js?v=2026-12-09b" defer></script>
+    <script src="assets/gallery.js?v=2026-12-09b" defer></script>
   </head>
-  <body>
+  <body class="gallery-page">
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <a href="./" aria-label="Sebastian Vega — home" class="brand">
@@ -54,10 +57,61 @@
         <a href="contact">contact</a>
       </nav>
     </header>
-    <main id="main" class="page-main gallery-coming-soon">
-      <p class="eyebrow">Photography</p>
-      <h1>Coming soon.</h1>
-      <p class="lead">In the meantime, follow my Instagram <a href="https://www.instagram.com/se.bas7ian/" target="_blank" rel="noopener noreferrer">@se.bas7ian</a>.</p>
+    <main id="main" class="gallery-main">
+      <header class="gal-intro">
+        <p class="eyebrow">Photography
+          <!-- DRAFT: remove this stamp once real photos are in. -->
+          <span class="gal-draft">Draft: Placeholder Images</span></p>
+        <h1>Through the Loupe.</h1>
+        <p class="lead">Scroll through the timeline, or sort everything by color. <span class="gal-hint-fine">Hover a photo to look closer, and click to open it.</span><span class="gal-hint-touch">Press and hold a photo to look closer, and tap to open it.</span></p>
+      </header>
+
+      <div class="gal-controls">
+        <span class="gal-controls-label" id="gal-sort-label">Sort</span>
+        <div class="gal-toggle" role="group" aria-labelledby="gal-sort-label">
+          <button type="button" data-view="date" aria-pressed="true">By Date</button>
+          <button type="button" data-view="color" aria-pressed="false">By Color</button>
+        </div>
+        <div class="gal-nav" aria-hidden="true">
+          <button type="button" class="gal-nav-btn" data-dir="-1" tabindex="-1" title="Scroll back"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M5 1h1v1H5zM4 2h1v1H4zM3 3h1v2H3zM4 5h1v1H4zM5 6h1v1H5z"/></svg></button>
+          <button type="button" class="gal-nav-btn" data-dir="1" tabindex="-1" title="Scroll forward"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 1h1v1H2zM3 2h1v1H3zM4 3h1v2H4zM3 5h1v1H3zM2 6h1v1H2z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Photos are drawn here by gallery.js from assets/gallery/photos.js -->
+      <section class="gal-track" aria-label="Photographs" data-view="date">
+        <noscript><p class="gal-noscript">The gallery needs JavaScript. You can also see my photos on Instagram, <a href="https://www.instagram.com/se.bas7ian/" target="_blank" rel="noopener noreferrer">@se.bas7ian</a>.</p></noscript>
+      </section>
+      <p class="gal-status" role="status" aria-live="polite"></p>
+      <p class="gal-more">More on Instagram, <a href="https://www.instagram.com/se.bas7ian/" target="_blank" rel="noopener noreferrer">@se.bas7ian</a>.</p>
+
+      <!-- The pixel magnifying glass. Decorative: keyboard and screen reader
+           users open photos directly. -->
+      <div class="gal-loupe" aria-hidden="true">
+        <div class="gal-lens"></div>
+        <svg class="gal-loupe-frame" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="9" width="1" height="1" fill="#39434a"/><rect x="1" y="10" width="1" height="1" fill="#39434a"/><rect x="2" y="6" width="1" height="1" fill="#39434a"/><rect x="2" y="7" width="1" height="1" fill="#39434a"/><rect x="2" y="8" width="1" height="1" fill="#39434a"/><rect x="2" y="9" width="1" height="1" fill="#39434a"/><rect x="2" y="10" width="1" height="1" fill="#39434a"/><rect x="2" y="11" width="1" height="1" fill="#39434a"/><rect x="2" y="12" width="1" height="1" fill="#39434a"/><rect x="2" y="13" width="1" height="1" fill="#39434a"/><rect x="3" y="4" width="1" height="1" fill="#39434a"/><rect x="3" y="5" width="1" height="1" fill="#39434a"/><rect x="3" y="6" width="1" height="1" fill="#39434a"/><rect x="3" y="7" width="1" height="1" fill="#8fa6b8"/><rect x="3" y="8" width="1" height="1" fill="#8fa6b8"/><rect x="3" y="9" width="1" height="1" fill="#8fa6b8"/><rect x="3" y="10" width="1" height="1" fill="#8fa6b8"/><rect x="3" y="11" width="1" height="1" fill="#8fa6b8"/><rect x="3" y="12" width="1" height="1" fill="#8fa6b8"/><rect x="3" y="13" width="1" height="1" fill="#39434a"/><rect x="3" y="14" width="1" height="1" fill="#39434a"/><rect x="3" y="15" width="1" height="1" fill="#39434a"/><rect x="4" y="3" width="1" height="1" fill="#39434a"/><rect x="4" y="4" width="1" height="1" fill="#39434a"/><rect x="4" y="5" width="1" height="1" fill="#39434a"/><rect x="4" y="6" width="1" height="1" fill="#8fa6b8"/><rect x="4" y="13" width="1" height="1" fill="#8fa6b8"/><rect x="4" y="14" width="1" height="1" fill="#39434a"/><rect x="4" y="15" width="1" height="1" fill="#39434a"/><rect x="4" y="16" width="1" height="1" fill="#39434a"/><rect x="5" y="3" width="1" height="1" fill="#39434a"/><rect x="5" y="4" width="1" height="1" fill="#39434a"/><rect x="5" y="5" width="1" height="1" fill="#8fa6b8"/><rect x="5" y="8" width="1" height="1" fill="#ffffff"/><rect x="5" y="14" width="1" height="1" fill="#8fa6b8"/><rect x="5" y="15" width="1" height="1" fill="#39434a"/><rect x="5" y="16" width="1" height="1" fill="#39434a"/><rect x="6" y="2" width="1" height="1" fill="#39434a"/><rect x="6" y="3" width="1" height="1" fill="#39434a"/><rect x="6" y="4" width="1" height="1" fill="#8fa6b8"/><rect x="6" y="6" width="1" height="1" fill="#ffffff"/><rect x="6" y="7" width="1" height="1" fill="#ffffff"/><rect x="6" y="15" width="1" height="1" fill="#8fa6b8"/><rect x="6" y="16" width="1" height="1" fill="#39434a"/><rect x="6" y="17" width="1" height="1" fill="#39434a"/><rect x="7" y="2" width="1" height="1" fill="#39434a"/><rect x="7" y="3" width="1" height="1" fill="#8fa6b8"/><rect x="7" y="6" width="1" height="1" fill="#ffffff"/><rect x="7" y="16" width="1" height="1" fill="#8fa6b8"/><rect x="7" y="17" width="1" height="1" fill="#39434a"/><rect x="8" y="2" width="1" height="1" fill="#39434a"/><rect x="8" y="3" width="1" height="1" fill="#8fa6b8"/><rect x="8" y="5" width="1" height="1" fill="#ffffff"/><rect x="8" y="16" width="1" height="1" fill="#8fa6b8"/><rect x="8" y="17" width="1" height="1" fill="#39434a"/><rect x="9" y="1" width="1" height="1" fill="#39434a"/><rect x="9" y="2" width="1" height="1" fill="#39434a"/><rect x="9" y="3" width="1" height="1" fill="#8fa6b8"/><rect x="9" y="16" width="1" height="1" fill="#8fa6b8"/><rect x="9" y="17" width="1" height="1" fill="#39434a"/><rect x="9" y="18" width="1" height="1" fill="#39434a"/><rect x="10" y="1" width="1" height="1" fill="#39434a"/><rect x="10" y="2" width="1" height="1" fill="#39434a"/><rect x="10" y="3" width="1" height="1" fill="#8fa6b8"/><rect x="10" y="16" width="1" height="1" fill="#8fa6b8"/><rect x="10" y="17" width="1" height="1" fill="#39434a"/><rect x="10" y="18" width="1" height="1" fill="#39434a"/><rect x="11" y="2" width="1" height="1" fill="#39434a"/><rect x="11" y="3" width="1" height="1" fill="#8fa6b8"/><rect x="11" y="16" width="1" height="1" fill="#8fa6b8"/><rect x="11" y="17" width="1" height="1" fill="#39434a"/><rect x="12" y="2" width="1" height="1" fill="#39434a"/><rect x="12" y="3" width="1" height="1" fill="#8fa6b8"/><rect x="12" y="16" width="1" height="1" fill="#8fa6b8"/><rect x="12" y="17" width="1" height="1" fill="#39434a"/><rect x="13" y="2" width="1" height="1" fill="#39434a"/><rect x="13" y="3" width="1" height="1" fill="#39434a"/><rect x="13" y="4" width="1" height="1" fill="#8fa6b8"/><rect x="13" y="15" width="1" height="1" fill="#8fa6b8"/><rect x="13" y="16" width="1" height="1" fill="#39434a"/><rect x="13" y="17" width="1" height="1" fill="#39434a"/><rect x="14" y="3" width="1" height="1" fill="#39434a"/><rect x="14" y="4" width="1" height="1" fill="#39434a"/><rect x="14" y="5" width="1" height="1" fill="#8fa6b8"/><rect x="14" y="14" width="1" height="1" fill="#8fa6b8"/><rect x="14" y="15" width="1" height="1" fill="#39434a"/><rect x="14" y="16" width="1" height="1" fill="#39434a"/><rect x="15" y="3" width="1" height="1" fill="#39434a"/><rect x="15" y="4" width="1" height="1" fill="#39434a"/><rect x="15" y="5" width="1" height="1" fill="#39434a"/><rect x="15" y="6" width="1" height="1" fill="#8fa6b8"/><rect x="15" y="13" width="1" height="1" fill="#8fa6b8"/><rect x="15" y="14" width="1" height="1" fill="#39434a"/><rect x="15" y="15" width="1" height="1" fill="#39434a"/><rect x="15" y="16" width="1" height="1" fill="#39434a"/><rect x="15" y="17" width="1" height="1" fill="#39434a"/><rect x="16" y="4" width="1" height="1" fill="#39434a"/><rect x="16" y="5" width="1" height="1" fill="#39434a"/><rect x="16" y="6" width="1" height="1" fill="#39434a"/><rect x="16" y="7" width="1" height="1" fill="#8fa6b8"/><rect x="16" y="8" width="1" height="1" fill="#8fa6b8"/><rect x="16" y="9" width="1" height="1" fill="#8fa6b8"/><rect x="16" y="10" width="1" height="1" fill="#8fa6b8"/><rect x="16" y="11" width="1" height="1" fill="#8fa6b8"/><rect x="16" y="12" width="1" height="1" fill="#8fa6b8"/><rect x="16" y="13" width="1" height="1" fill="#39434a"/><rect x="16" y="14" width="1" height="1" fill="#39434a"/><rect x="16" y="15" width="1" height="1" fill="#39434a"/><rect x="16" y="16" width="1" height="1" fill="#39434a"/><rect x="16" y="17" width="1" height="1" fill="#39434a"/><rect x="17" y="6" width="1" height="1" fill="#39434a"/><rect x="17" y="7" width="1" height="1" fill="#39434a"/><rect x="17" y="8" width="1" height="1" fill="#39434a"/><rect x="17" y="9" width="1" height="1" fill="#39434a"/><rect x="17" y="10" width="1" height="1" fill="#39434a"/><rect x="17" y="11" width="1" height="1" fill="#39434a"/><rect x="17" y="12" width="1" height="1" fill="#39434a"/><rect x="17" y="13" width="1" height="1" fill="#39434a"/><rect x="17" y="15" width="1" height="1" fill="#39434a"/><rect x="17" y="16" width="1" height="1" fill="#39434a"/><rect x="17" y="17" width="1" height="1" fill="#e0a25a"/><rect x="17" y="18" width="1" height="1" fill="#f0c07a"/><rect x="17" y="19" width="1" height="1" fill="#39434a"/><rect x="18" y="9" width="1" height="1" fill="#39434a"/><rect x="18" y="10" width="1" height="1" fill="#39434a"/><rect x="18" y="17" width="1" height="1" fill="#b97836"/><rect x="18" y="18" width="1" height="1" fill="#e0a25a"/><rect x="18" y="19" width="1" height="1" fill="#f0c07a"/><rect x="18" y="20" width="1" height="1" fill="#39434a"/><rect x="19" y="17" width="1" height="1" fill="#39434a"/><rect x="19" y="18" width="1" height="1" fill="#b97836"/><rect x="19" y="19" width="1" height="1" fill="#e0a25a"/><rect x="19" y="20" width="1" height="1" fill="#f0c07a"/><rect x="19" y="21" width="1" height="1" fill="#39434a"/><rect x="20" y="18" width="1" height="1" fill="#39434a"/><rect x="20" y="19" width="1" height="1" fill="#b97836"/><rect x="20" y="20" width="1" height="1" fill="#e0a25a"/><rect x="20" y="21" width="1" height="1" fill="#f0c07a"/><rect x="20" y="22" width="1" height="1" fill="#39434a"/><rect x="21" y="19" width="1" height="1" fill="#39434a"/><rect x="21" y="20" width="1" height="1" fill="#b97836"/><rect x="21" y="21" width="1" height="1" fill="#e0a25a"/><rect x="21" y="22" width="1" height="1" fill="#f0c07a"/><rect x="21" y="23" width="1" height="1" fill="#39434a"/><rect x="22" y="20" width="1" height="1" fill="#39434a"/><rect x="22" y="21" width="1" height="1" fill="#b97836"/><rect x="22" y="22" width="1" height="1" fill="#39434a"/><rect x="22" y="23" width="1" height="1" fill="#39434a"/><rect x="23" y="21" width="1" height="1" fill="#39434a"/><rect x="23" y="22" width="1" height="1" fill="#39434a"/></svg>
+      </div>
+
+      <dialog class="gal-viewer" aria-labelledby="gal-viewer-title">
+        <div class="gal-viewer-inner">
+          <button type="button" class="gal-close" aria-label="Close photo"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h1v1H1zM2 2h1v1H2zM3 3h2v2H3zM5 2h1v1H5zM6 1h1v1H6zM2 5h1v1H2zM1 6h1v1H1zM5 5h1v1H5zM6 6h1v1H6z"/></svg></button>
+          <figure>
+            <div class="gal-viewer-frame"><img alt="" decoding="async"></div>
+            <figcaption>
+              <div>
+                <h2 id="gal-viewer-title"></h2>
+                <p class="gal-viewer-meta"></p>
+              </div>
+              <ul class="gal-swatches" aria-label="Main colors"></ul>
+            </figcaption>
+          </figure>
+          <div class="gal-viewer-nav">
+            <button type="button" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 1h1v1H5zM4 2h1v1H4zM3 3h1v2H3zM4 5h1v1H4zM5 6h1v1H5z"/></svg></button>
+            <span class="gal-count"></span>
+            <button type="button" data-step="1" aria-label="Next photo"><svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h1v1H2zM3 2h1v1H3zM4 3h1v2H4zM3 5h1v1H3zM2 6h1v1H2z"/></svg></button>
+          </div>
+        </div>
+      </dialog>
     </main>
     <footer class="site-footer">
       <p>© Sebastian Vega 2026</p>
