@@ -424,7 +424,12 @@
 
 /* ---------- Photo viewer ---------- */
 .gal-viewer {
-  width: min(100vw - 32px, 1240px);
+  /* Room the title, swatches and buttons take up around the photo; the
+     photo gets the rest of the screen, so it never runs off the edges. */
+  --pad: clamp(12px, 1.4vw, 20px);
+  --chrome: 168px;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
@@ -438,9 +443,10 @@
 
 .gal-viewer-inner {
   position: relative;
-  display: grid;
-  gap: 14px;
-  padding: clamp(14px, 1.6vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--pad);
   background: #fffdf6;
   box-shadow: 8px 8px 0 #00000040;
 }
@@ -448,16 +454,16 @@
 .gal-viewer figure { margin: 0; }
 
 .gal-viewer-frame {
-  display: grid;
-  place-items: center;
-  height: min(72dvh, 820px);
+  display: flex;
+  justify-content: center;
 }
 
 .gal-viewer-frame img {
   display: block;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 32px - var(--pad) * 2);
+  max-height: calc(100dvh - 32px - var(--chrome));
 }
 
 .gal-viewer figcaption {
@@ -465,13 +471,13 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 14px;
+  padding-top: 10px;
 }
 
 .gal-viewer h2 {
-  font: 400 clamp(24px, 2.2vw, 34px)/1.1 salted, Gabarito, sans-serif;
+  font: 400 clamp(22px, 2vw, 30px)/1.1 salted, Gabarito, sans-serif;
   color: var(--blue);
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 
 .gal-viewer-meta {
@@ -517,7 +523,7 @@
 
 /* ---------- Phones and tablets ---------- */
 @media (max-width: 768px) {
-  .gal-viewer-frame { height: min(62dvh, 640px); }
+  .gal-viewer { --chrome: 232px; }   /* the title and swatches stack here */
 
   .gal-viewer figcaption {
     flex-direction: column;
