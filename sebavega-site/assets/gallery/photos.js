@@ -1,23 +1,23 @@
 /* Built by tools/build-gallery.py. Do not edit by hand: re-run the script. */
 window.GALLERY_PHOTOS = [
  {
-  "id": "cyan",
-  "thumb": "assets/gallery/cyan-thumb.webp",
-  "full": "assets/gallery/cyan.webp",
+  "id": "star",
+  "thumb": "assets/gallery/star-thumb.webp",
+  "full": "assets/gallery/star.webp",
   "w": 2576,
   "h": 1680,
   "date": "",
-  "title": "Cyan",
+  "title": "Star",
   "place": "",
   "chapter": "Portraits",
-  "alt": "Portrait in cool cyan tones of a woman with a short ponytail looking down, wearing black lace",
+  "alt": "Portrait in dark gold tones with a star-shaped beam of yellow light over one eye",
   "colors": [
-   "#8297a4",
-   "#d0d8de",
-   "#030404",
-   "#97a9b6"
+   "#433101",
+   "#000000",
+   "#352701",
+   "#201701"
   ],
-  "hue": 0.5337
+  "hue": 0.0912
  },
  {
   "id": "dio",
@@ -153,23 +153,23 @@ window.GALLERY_PHOTOS = [
   "hue": 2.8275
  },
  {
-  "id": "star",
-  "thumb": "assets/gallery/star-thumb.webp",
-  "full": "assets/gallery/star.webp",
+  "id": "cyan",
+  "thumb": "assets/gallery/cyan-thumb.webp",
+  "full": "assets/gallery/cyan.webp",
   "w": 2576,
   "h": 1680,
   "date": "",
-  "title": "Star",
+  "title": "Cyan",
   "place": "",
   "chapter": "Portraits",
-  "alt": "Portrait in dark gold tones with a star-shaped beam of yellow light over one eye",
+  "alt": "Portrait in cool cyan tones of a woman with a short ponytail looking down, wearing black lace",
   "colors": [
-   "#433101",
-   "#000000",
-   "#352701",
-   "#201701"
+   "#8297a4",
+   "#d0d8de",
+   "#030404",
+   "#97a9b6"
   ],
-  "hue": 0.0912
+  "hue": 0.5337
  },
  {
   "id": "bw-2",

@@ -31,18 +31,10 @@
   margin-inline: auto;
 }
 
-.gal-intro .eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin: 0;
-}
-
 .gal-intro h1 {
   font: 400 clamp(40px, 5vw, 80px)/1.05 salted, Gabarito, sans-serif;
   color: var(--blue);
-  margin: 8px 0 12px;
+  margin: 0 0 12px;
 }
 
 .gal-intro .lead {
