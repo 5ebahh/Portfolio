@@ -8,7 +8,7 @@ For every .jpg / .jpeg / .png / .webp / .tif in that folder it:
   * makes a thumbnail (640px on the long edge) and a full-size image
     (1800px on the long edge), both WebP at quality 80, in
     sebavega-site/assets/gallery/
-  * reads the date the photo was taken from its EXIF data, or from
+  * reads the date the photo was taken from its EXIF "date taken", or from
     "date" in captions.json (e.g. "2026-05-17" or "2026-05"); photos with
     no date keep their file-name order
   * works out the photo's main color and a 4-color palette
@@ -25,8 +25,9 @@ Optional captions: put a captions.json next to the photos, e.g.
 grouped by shoot (taken within two weeks of each other) and the section
 is named after the first photo's place.
     }
-Photos are listed in date order; undated ones follow the order they appear
-in captions.json (then file name). Each "chapter" starts on a new page.
+Photos appear in the order they're listed in captions.json; photos not
+listed there come after, oldest first (then by file name). Each "chapter"
+starts on a new page.
 Anything missing gets a sensible default. Re-run the script whenever you
 add, remove or re-caption photos; it rebuilds everything from the folder.
 
@@ -54,7 +55,9 @@ def slug(name):
 def taken_on(im):
     """The EXIF date the photo was taken, as YYYY-MM-DD, or "" if none."""
     exif = im.getexif()
-    raw = exif.get_ifd(0x8769).get(36867) or exif.get(306)  # DateTimeOriginal, DateTime
+    # Only the camera's "taken" date. The plain DateTime tag is when the file
+    # was last saved (a film scan, a Lightroom export), not when it was shot.
+    raw = exif.get_ifd(0x8769).get(36867)  # DateTimeOriginal
     if raw:
         try:
             return dt.datetime.strptime(str(raw).strip()[:19], "%Y:%m:%d %H:%M:%S").strftime("%Y-%m-%d")
@@ -160,9 +163,9 @@ def main():
         })
         print(f"  {path.name} -> {name}.webp  {when or 'no date'}  {colors[0]}")
 
-    # Oldest first; undated photos (and ties) follow captions.json, then name.
+    # captions.json order first; anything not listed goes after, oldest first.
     listed = {slug(pathlib.Path(k).stem): i for i, k in enumerate(captions)}
-    photos.sort(key=lambda p: (p["date"] or "9999", listed.get(p["id"], len(listed)), p["id"]))
+    photos.sort(key=lambda p: (listed.get(p["id"], len(listed)), p["date"] or "9999", p["id"]))
     js = ("/* Built by tools/build-gallery.py. Do not edit by hand: re-run the script. */\n"
           "window.GALLERY_PHOTOS = " + json.dumps(photos, indent=1) + ";\n")
     (OUT / "photos.js").write_text(js)

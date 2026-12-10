@@ -379,5 +379,100 @@ window.GALLERY_PHOTOS = [
    "#171717"
   ],
   "hue": 2.3843
+ },
+ {
+  "id": "dispoj-2",
+  "thumb": "assets/gallery/dispoj-2-thumb.webp",
+  "full": "assets/gallery/dispoj-2.webp",
+  "w": 1512,
+  "h": 2243,
+  "date": "",
+  "title": "DispoJ-2",
+  "place": "",
+  "chapter": "Chicago Film",
+  "alt": "Film photo of crowds around the Cloud Gate sculpture in Millennium Park, with downtown towers behind",
+  "colors": [
+   "#608397",
+   "#404345",
+   "#a19683",
+   "#65675f"
+  ],
+  "hue": 0.5306
+ },
+ {
+  "id": "dispoj-4",
+  "thumb": "assets/gallery/dispoj-4-thumb.webp",
+  "full": "assets/gallery/dispoj-4.webp",
+  "w": 1499,
+  "h": 2245,
+  "date": "",
+  "title": "DispoJ-4",
+  "place": "",
+  "chapter": "Chicago Film",
+  "alt": "Film photo of a sunlit glass-roofed winter garden with hanging globe lamps and a person walking",
+  "colors": [
+   "#1d120f",
+   "#8d8a80",
+   "#625c56",
+   "#77736b"
+  ],
+  "hue": 2.9137
+ },
+ {
+  "id": "dispoj-6",
+  "thumb": "assets/gallery/dispoj-6-thumb.webp",
+  "full": "assets/gallery/dispoj-6.webp",
+  "w": 2083,
+  "h": 1534,
+  "date": "",
+  "title": "DispoJ-6",
+  "place": "",
+  "chapter": "Chicago Film",
+  "alt": "Film photo of a downtown Chicago street corner with a white grid-windowed building and ornate ironwork storefront",
+  "colors": [
+   "#3a3037",
+   "#7e816a",
+   "#6a6956",
+   "#595447"
+  ],
+  "hue": 2.7922
+ },
+ {
+  "id": "dispoj-7",
+  "thumb": "assets/gallery/dispoj-7-thumb.webp",
+  "full": "assets/gallery/dispoj-7.webp",
+  "w": 1501,
+  "h": 2258,
+  "date": "",
+  "title": "DispoJ-7",
+  "place": "",
+  "chapter": "Chicago Film",
+  "alt": "Film photo looking up at a large mural of a guitarist on a building above a city bus and bus shelter",
+  "colors": [
+   "#07040a",
+   "#c7cbc7",
+   "#86877d",
+   "#595c5b"
+  ],
+  "hue": 2.9725
+ },
+ {
+  "id": "dispoj-10",
+  "thumb": "assets/gallery/dispoj-10-thumb.webp",
+  "full": "assets/gallery/dispoj-10.webp",
+  "w": 2576,
+  "h": 1662,
+  "date": "",
+  "title": "DispoJ-10",
+  "place": "",
+  "chapter": "Chicago Film",
+  "alt": "Dark, purple-tinted film photo of two people outside a building at night",
+  "colors": [
+   "#1a1715",
+   "#0f0f0c",
+   "#151411",
+   "#231d1e"
+  ],
+  "hue": 2.9078
  }
 ];

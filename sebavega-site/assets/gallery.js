@@ -135,11 +135,12 @@
     // starts on a fresh page and gets as many pages as it can fill with at
     // least MIN_PER_PAGE photos; extras are shared out across its pages.
     const counts = chapters.map((c) => Math.max(1, Math.floor(c.photos.length / MIN_PER_PAGE)));
-    // The book needs an even number of pages: take one from the chapter with
-    // the most pages to spare (its pages just hold a photo or two more).
+    // The book needs an even number of pages: take one from a chapter that
+    // can spare it without crowding (six photos a page at most); otherwise
+    // a blank page closes the book.
     if (counts.reduce((t, c) => t + c, 0) % 2) {
-      const spare = counts.reduce((best, c, i) => (c > 1 && (best < 0 || c > counts[best]) ? i : best), -1);
-      if (spare >= 0) counts[spare] -= 1;   // otherwise a blank page closes the book
+      const spare = counts.findIndex((c, i) => c > 1 && chapters[i].photos.length / (c - 1) <= 6);
+      if (spare >= 0) counts[spare] -= 1;
     }
     const per = [];
     chapters.forEach((c, i) => {
