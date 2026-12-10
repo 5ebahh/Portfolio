@@ -19,28 +19,30 @@
 }
 
 .gallery-main {
+  /* The book sits in the middle of the screen below the navbar
+     (--hdr is the navbar's height, set by gallery.js). */
   flex: 1;
   min-width: 0;
-  padding: 40px 0 56px;
+  min-height: calc(100svh - var(--hdr, 84px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 0;
+}
+
+.gal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Intro ---------- */
-.gal-intro,
 .gal-status {
   width: min(100% - 40px, 1120px);
   margin-inline: auto;
-}
-
-.gal-intro h1 {
-  font: 400 clamp(40px, 5vw, 80px)/1.05 salted, Gabarito, sans-serif;
-  color: var(--blue);
-  margin: 0 0 12px;
-}
-
-.gal-intro .lead {
-  max-width: 50ch;
-  margin: 0;
-  text-wrap: pretty;
 }
 
 /* ---------- The book ----------
@@ -49,19 +51,25 @@
    Positions below are in art pixels times --s. */
 .sb {
   --s: 1;   /* until gallery.js sizes the book */
-  width: min(100% - 40px, 1320px);
-  margin: clamp(24px, 3vw, 40px) auto 0;
+  width: min(100% - 40px, 1760px);
+  margin: 0 auto;
 }
 
 .bk-view {
   position: relative;
   margin-inline: auto;
-  overflow: hidden;
+  /* Sideways clipping is for the phone view (one page at a time). Upward
+     it stays open: the art's top 16 rows are only used by a page at the
+     peak of a turn, so the book is sized to its resting shape and that
+     brief peak is allowed to rise above it. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .bk {
   --frame: 0;
   position: relative;
+  top: calc(-16px * var(--s));   /* tuck the art's empty top rows above the frame */
   width: calc(270px * var(--s));
   height: calc(181px * var(--s));
   background: url("gallery/book/book-frames.webp") no-repeat;
@@ -104,7 +112,7 @@
    writable page). Invisible until hovered or focused. */
 .sb-btn {
   position: absolute;
-  top: calc(26px * var(--s));
+  top: calc(10px * var(--s));
   bottom: calc(8px * var(--s));
   z-index: 2;
   display: grid;

@@ -40,6 +40,8 @@
   // area of 115 x 141 on each page.
   const ART_W = 270;
   const ART_H = 181;
+  const ART_TOP = 16;            // empty rows above the resting book (used mid-turn)
+  const VIS_H = ART_H - ART_TOP; // the resting book's height
   const RATIO = 115 / 141;       // page width ÷ height
   const PAGE_H = 100 / RATIO;    // page height in cqw
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -361,16 +363,17 @@
   // Fit the book to the screen, below the navbar.
   function fit() {
     const availW = root.clientWidth;
+    document.body.style.setProperty('--hdr', `${header.offsetHeight}px`);
     const availH = Math.max(260, innerHeight - header.offsetHeight - 28);
     single = phoneWidth.matches;
     const artW = single ? ART_W / 2 : ART_W;
-    let s = Math.min(availW / artW, availH / ART_H);
+    let s = Math.min(availW / artW, availH / VIS_H);
     // As big as fits; snap to a whole number when it's a hair away, which
     // keeps every art pixel the same size.
     if (Math.abs(Math.round(s) - s) < 0.03) s = Math.round(s);
     root.style.setProperty('--s', s);
     view.style.width = `${artW * s}px`;
-    view.style.height = `${ART_H * s}px`;
+    view.style.height = `${VIS_H * s}px`;
     root.dataset.layout = single ? 'single' : 'spread';
     pan(false);
   }
