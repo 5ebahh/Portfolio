@@ -130,6 +130,7 @@
   // a loose two-column grid. Pages come in pairs; any extra photos are
   // shared out so some pages hold one or two more.
   const MIN_PER_PAGE = 4;
+  const SHUFFLE = false;
   function gridPages() {
     // Each chapter (a "chapter" in captions.json, e.g. Portraits, Wedding)
     // starts on a fresh page and gets as many pages as it can fill with at
@@ -195,11 +196,10 @@
     let at = 0;
     per.forEach((k) => {
       const pg = { type: 'photos', items: [], heads: [] };
-      // Undated photos (or ones from the same day) may swap places within
-      // the page if that fills it better; dated ones keep their order.
+      // Photos keep the order set in captions.json (set SHUFFLE to true to
+      // let a page reorder its photos for a tighter fit instead).
       const group = photos.slice(at, at + k);
-      const free = group.every((p) => p.date === group[0].date);
-      const orders = free && k <= 6 ? permutations(group) : [group];
+      const orders = SHUFFLE && k <= 6 ? permutations(group) : [group];
       const { plan, s } = orders.map(arrange).reduce((x, y) => (y.score > x.score ? y : x));
       const usedH = plan.reduce((t, r) => t + r.h * s + B, 0) + GAP * (plan.length - 1);
       let y = TOP + (Ha - usedH) / 2;

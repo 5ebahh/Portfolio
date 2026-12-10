@@ -476,23 +476,23 @@ window.GALLERY_PHOTOS = [
   "hue": 2.9078
  },
  {
-  "id": "october25-08",
-  "thumb": "assets/gallery/october25-08-thumb.webp",
-  "full": "assets/gallery/october25-08.webp",
+  "id": "october25-10",
+  "thumb": "assets/gallery/october25-10-thumb.webp",
+  "full": "assets/gallery/october25-10.webp",
   "w": 2576,
   "h": 1717,
   "date": "",
-  "title": "October25-08",
+  "title": "October25-10",
   "place": "",
   "chapter": "October",
-  "alt": "Weeping willow beside a calm pond in a sunny park, with lens flare and tall grasses in front",
+  "alt": "Feathery conifers casting long shadows across green ground cover in morning light",
   "colors": [
-   "#7ebadc",
-   "#5f561d",
-   "#191d13",
-   "#2d2e16"
+   "#8d8247",
+   "#121f0b",
+   "#444b24",
+   "#333617"
   ],
-  "hue": 0.5303
+  "hue": 0.1105
  },
  {
   "id": "october25-09",
@@ -514,23 +514,23 @@ window.GALLERY_PHOTOS = [
   "hue": 0.1981
  },
  {
-  "id": "october25-10",
-  "thumb": "assets/gallery/october25-10-thumb.webp",
-  "full": "assets/gallery/october25-10.webp",
+  "id": "october25-08",
+  "thumb": "assets/gallery/october25-08-thumb.webp",
+  "full": "assets/gallery/october25-08.webp",
   "w": 2576,
   "h": 1717,
   "date": "",
-  "title": "October25-10",
+  "title": "October25-08",
   "place": "",
   "chapter": "October",
-  "alt": "Feathery conifers casting long shadows across green ground cover in morning light",
+  "alt": "Weeping willow beside a calm pond in a sunny park, with lens flare and tall grasses in front",
   "colors": [
-   "#8d8247",
-   "#121f0b",
-   "#444b24",
-   "#333617"
+   "#7ebadc",
+   "#5f561d",
+   "#191d13",
+   "#2d2e16"
   ],
-  "hue": 0.1105
+  "hue": 0.5303
  },
  {
   "id": "october25-11",
