@@ -11,7 +11,8 @@
         the spread; phones zoom to one page and pan across the spread
      3. the pixel magnifying glass (hover, or press and hold on touch)
      4. the photo viewer (click or tap a photo; arrows, swipe, Esc)
-     5. phones (under 700px wide): no book; the photos lie scattered on the
+     5. phones and tablets (up to 1024px wide, or a touch screen up to
+        1366px): no book; the photos lie scattered on the
         desk in a loose cluster per chapter, to drag around and find
    Page positions are in cqw: 1 = 1% of the page's width.
    ===================================================================== */
@@ -37,6 +38,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const phoneWidth = matchMedia('(max-width: 699px)');
+  // Phones and tablets get the desk of scattered photos instead of the book.
+  const deskScreen = matchMedia('(max-width: 1024px), (pointer: coarse) and (max-width: 1366px)');
 
   // The book art (in art pixels): 270 x 181 per frame, with a writable
   // area of 115 x 141 on each page.
@@ -704,7 +707,7 @@
     if (tb && tb.vw === vw && tb.vh === vh) return;   // nothing changed
     world.innerHTML = '';
     // Print size follows the narrow side, so a sideways phone isn't all photo.
-    const u = Math.min(vw, vh * 0.75);
+    const u = Math.min(vw, vh * 0.75, 600);
     const cellW = u * 0.6;
     const cellH = u * 0.64;
     const items = [];
@@ -888,6 +891,17 @@
     glide = requestAnimationFrame(step);
   };
   table.addEventListener('pointerup', endDrag);
+  // A mouse wheel or trackpad moves the desk too.
+  table.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cancelAnimationFrame(glide);
+    hint.classList.add('is-gone');
+    const b = bounds();
+    const k = e.deltaMode === 1 ? 16 : 1;
+    const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+    const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
+    setPos(clampTo(pos.x - dx * k, b.minX, b.maxX), clampTo(pos.y - dy * k, b.minY, b.maxY));
+  }, { passive: false });
   table.addEventListener('pointercancel', endDrag);
   table.addEventListener('contextmenu', (e) => { if (e.target.closest('.tb-photo')) e.preventDefault(); });
 
@@ -910,7 +924,7 @@
 
   /* ---------- Book or desk ---------- */
   function applyMode() {
-    const phone = phoneWidth.matches;
+    const phone = deskScreen.matches;
     if (phone !== tableMode) hideLoupe();
     tableMode = phone;
     root.hidden = phone;
@@ -926,7 +940,7 @@
       render();
     }
   }
-  phoneWidth.addEventListener('change', applyMode);
+  deskScreen.addEventListener('change', applyMode);
   applyMode();
 
   let swipe = null;
