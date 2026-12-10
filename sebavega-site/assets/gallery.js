@@ -715,18 +715,21 @@
       const cols = c.photos.length >= 8 ? 3 : 2;
       return { c, cols, w: cols * cellW, h: Math.ceil(c.photos.length / cols) * cellH };
     });
-    // Chapters sit in a 2-column arrangement with a little open desk between.
-    const gap = u * 0.28;
-    const margin = u * 0.22;
+    // Chapters stack in two columns that lean toward the middle, with only a
+    // sliver of desk between them, so the whole spread reads as one pile.
+    const gap = u * 0.1;
+    const margin = u * 0.16;
     const colW = [0, 1].map((k) => Math.max(...clusters.filter((_, i) => i % 2 === k).map((cl) => cl.w), 0));
-    const rowH = [];
-    clusters.forEach((cl, i) => { const r = Math.floor(i / 2); rowH[r] = Math.max(rowH[r] || 0, cl.h); });
+    const colH = [0, 1].map((k) => clusters.filter((_, i) => i % 2 === k).reduce((t, cl, idx) => t + (idx ? gap : 0) + cl.h, 0));
+    const tallest = Math.max(...colH);
+    const colY = colH.map((h) => margin + (tallest - h) / 2);   // shorter column sits mid-height
     let n = 0;
     clusters.forEach((cl, i) => {
       const col = i % 2;
-      const row = Math.floor(i / 2);
-      const ox = margin + (col ? colW[0] + gap : 0) + ((colW[col] - cl.w) / 2);
-      const oy = margin + rowH.slice(0, row).reduce((t, h) => t + h + gap, 0);
+      // Left column hugs the middle from the left, right column from the right.
+      const ox = margin + (col ? colW[0] + gap : colW[0] - cl.w);
+      const oy = colY[col];
+      colY[col] += cl.h + gap;
       cl.c.photos.forEach((p, k) => {
         const ratio = p.w / p.h;
         const w = (ratio >= 1 ? 0.56 : 0.4) * u;
@@ -747,17 +750,12 @@
       });
     });
     const worldW = margin * 2 + colW[0] + (colW[1] ? gap + colW[1] : 0);
-    const worldH = margin * 2 + rowH.reduce((t, h) => t + h, 0) + gap * (rowH.length - 1);
+    const worldH = margin * 2 + tallest;
     world.style.width = `${worldW}px`;
     world.style.height = `${worldH}px`;
     tb = { vw, vh, worldW, worldH, items };
-    // Start on the first photo, with the next ones peeking in.
-    const first = items[0];
-    const b0 = bounds();
-    tb.home = {
-      x: clampTo(vw * 0.45 - first.cx - cellW * 0.15, b0.minX, b0.maxX),
-      y: clampTo(vh * 0.3 - first.cy, b0.minY, b0.maxY),
-    };
+    // Start in the middle of the whole pile, so photos surround you.
+    tb.home = { x: (vw - worldW) / 2, y: (vh - worldH) / 2 };
     setPos(tb.home.x, tb.home.y);
   }
 
