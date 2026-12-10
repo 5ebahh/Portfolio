@@ -6,7 +6,8 @@ Usage:
 
 For every .jpg / .jpeg / .png / .webp / .tif in that folder it:
   * makes a thumbnail (640px on the long edge) and a full-size image
-    (1800px on the long edge), both WebP at quality 80, in
+    (1800px on the long edge), both WebP at quality 80 (lower for busy
+    photos that would otherwise be heavy; see the budgets below), in
     sebavega-site/assets/gallery/
   * reads the date the photo was taken from its EXIF "date taken", or from
     "date" in captions.json (e.g. "2026-05-17" or "2026-05"); photos with
@@ -45,6 +46,9 @@ from PIL import Image, ImageOps
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "sebavega-site" / "assets" / "gallery"
 THUMB_EDGE, FULL_EDGE, QUALITY = 640, 1800, 80
+# Size budgets: a photo over budget is re-saved at lower quality (never below
+# MIN_QUALITY). Busy photos (foliage, film grain) need this; most don't.
+THUMB_BUDGET, FULL_BUDGET, MIN_QUALITY = 45_000, 300_000, 60
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
 
 
@@ -143,10 +147,15 @@ def main():
         if trim:
             im = trim_white(im)
         name = slug(path.stem)
-        for edge, suffix in ((THUMB_EDGE, "-thumb"), (FULL_EDGE, "")):
+        for edge, suffix, budget in ((THUMB_EDGE, "-thumb", THUMB_BUDGET), (FULL_EDGE, "", FULL_BUDGET)):
             copy = im.copy()
             copy.thumbnail((edge, edge), Image.LANCZOS)
-            copy.save(OUT / f"{name}{suffix}.webp", "WEBP", quality=QUALITY, method=6)
+            out = OUT / f"{name}{suffix}.webp"
+            q = QUALITY
+            copy.save(out, "WEBP", quality=q, method=6)
+            while out.stat().st_size > budget and q > MIN_QUALITY:
+                q -= 5
+                copy.save(out, "WEBP", quality=q, method=6)
         colors, hsl = palette(im)
         photos.append({
             "id": name,

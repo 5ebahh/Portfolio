@@ -474,5 +474,100 @@ window.GALLERY_PHOTOS = [
    "#231d1e"
   ],
   "hue": 2.9078
+ },
+ {
+  "id": "october25-08",
+  "thumb": "assets/gallery/october25-08-thumb.webp",
+  "full": "assets/gallery/october25-08.webp",
+  "w": 2576,
+  "h": 1717,
+  "date": "",
+  "title": "October25-08",
+  "place": "",
+  "chapter": "October",
+  "alt": "Weeping willow beside a calm pond in a sunny park, with lens flare and tall grasses in front",
+  "colors": [
+   "#7ebadc",
+   "#5f561d",
+   "#191d13",
+   "#2d2e16"
+  ],
+  "hue": 0.5303
+ },
+ {
+  "id": "october25-09",
+  "thumb": "assets/gallery/october25-09-thumb.webp",
+  "full": "assets/gallery/october25-09.webp",
+  "w": 2576,
+  "h": 2005,
+  "date": "",
+  "title": "October25-09",
+  "place": "",
+  "chapter": "October",
+  "alt": "Sunlit maple and a large conifer over a shady garden bed scattered with fallen leaves",
+  "colors": [
+   "#2c3a14",
+   "#15140d",
+   "#585e30",
+   "#484127"
+  ],
+  "hue": 0.1981
+ },
+ {
+  "id": "october25-10",
+  "thumb": "assets/gallery/october25-10-thumb.webp",
+  "full": "assets/gallery/october25-10.webp",
+  "w": 2576,
+  "h": 1717,
+  "date": "",
+  "title": "October25-10",
+  "place": "",
+  "chapter": "October",
+  "alt": "Feathery conifers casting long shadows across green ground cover in morning light",
+  "colors": [
+   "#8d8247",
+   "#121f0b",
+   "#444b24",
+   "#333617"
+  ],
+  "hue": 0.1105
+ },
+ {
+  "id": "october25-11",
+  "thumb": "assets/gallery/october25-11-thumb.webp",
+  "full": "assets/gallery/october25-11.webp",
+  "w": 2576,
+  "h": 1717,
+  "date": "",
+  "title": "October25-11",
+  "place": "",
+  "chapter": "October",
+  "alt": "Willow branches hanging over a teal pond reflecting the trees, with a gazebo in the distance",
+  "colors": [
+   "#0d2825",
+   "#242a1b",
+   "#0e1e17",
+   "#393a26"
+  ],
+  "hue": 0.4515
+ },
+ {
+  "id": "october25-07",
+  "thumb": "assets/gallery/october25-07-thumb.webp",
+  "full": "assets/gallery/october25-07.webp",
+  "w": 2576,
+  "h": 1717,
+  "date": "",
+  "title": "October25-07",
+  "place": "",
+  "chapter": "October",
+  "alt": "Carved stone lantern among shrubs beside a pond under a clear blue sky",
+  "colors": [
+   "#2888c0",
+   "#70663b",
+   "#53452e",
+   "#1e261c"
+  ],
+  "hue": 0.5314
  }
 ];
