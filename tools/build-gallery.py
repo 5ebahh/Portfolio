@@ -2,7 +2,7 @@
 """Build the photography gallery from a folder of photos.
 
 Usage:
-    python3 tools/build-gallery.py PATH/TO/PHOTOS
+    python3 tools/build-gallery.py PATH/TO/PHOTOS [--no-trim]
 
 For every .jpg / .jpeg / .png / .webp / .tif in that folder it:
   * makes a thumbnail (640px on the long edge) and a full-size image
@@ -12,6 +12,8 @@ For every .jpg / .jpeg / .png / .webp / .tif in that folder it:
     "date" in captions.json (e.g. "2026-05-17" or "2026-05"); photos with
     no date keep their file-name order
   * works out the photo's main color and a 4-color palette
+  * trims a plain white mat/border baked into the photo (so it doesn't
+    double up with the book's own white border); --no-trim turns this off
   * writes sebavega-site/assets/gallery/photos.js, which gallery.html loads
 
 Optional captions: put a captions.json next to the photos, e.g.
@@ -23,6 +25,8 @@ Optional captions: put a captions.json next to the photos, e.g.
 grouped by shoot (taken within two weeks of each other) and the section
 is named after the first photo's place.
     }
+Photos are listed in date order; undated ones follow the order they appear
+in captions.json (then file name). Each "chapter" starts on a new page.
 Anything missing gets a sensible default. Re-run the script whenever you
 add, remove or re-caption photos; it rebuilds everything from the folder.
 
@@ -59,6 +63,29 @@ def taken_on(im):
     return ""
 
 
+def trim_white(im, threshold=238, share=0.995):
+    """Crop away rows/columns at the edges that are (almost) all white."""
+    import numpy as np
+    a = np.asarray(im.convert("L")) >= threshold
+    rows = a.mean(axis=1) >= share
+    cols = a.mean(axis=0) >= share
+
+    def run(v):
+        n = 0
+        while n < len(v) and v[n]:
+            n += 1
+        return n
+
+    top, bottom = run(rows), len(rows) - run(rows[::-1])
+    left, right = run(cols), len(cols) - run(cols[::-1])
+    if top >= bottom or left >= right:
+        return im                       # all white: leave it alone
+    if (top, left, right, bottom) == (0, 0, len(cols), len(rows)):
+        return im                       # no border
+    inset = 2                           # skip the soft edge between mat and photo
+    return im.crop((left + inset, top + inset, right - inset, bottom - inset))
+
+
 def palette(im, n=4):
     """Main color first, then the other most-used colors."""
     small = im.convert("RGB").resize((96, 96))
@@ -87,9 +114,11 @@ def sort_key(hsl):
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    trim = "--no-trim" not in sys.argv
+    if len(args) != 1:
         sys.exit(__doc__)
-    src = pathlib.Path(sys.argv[1]).expanduser()
+    src = pathlib.Path(args[0]).expanduser()
     captions_file = src / "captions.json"
     captions = json.loads(captions_file.read_text()) if captions_file.exists() else {}
 
@@ -108,6 +137,8 @@ def main():
         # still larger than the full-size output.
         im.draft("RGB", (FULL_EDGE * 2, FULL_EDGE * 2))
         im = ImageOps.exif_transpose(im).convert("RGB")
+        if trim:
+            im = trim_white(im)
         name = slug(path.stem)
         for edge, suffix in ((THUMB_EDGE, "-thumb"), (FULL_EDGE, "")):
             copy = im.copy()
@@ -129,8 +160,9 @@ def main():
         })
         print(f"  {path.name} -> {name}.webp  {when or 'no date'}  {colors[0]}")
 
-    # Oldest first; undated photos (and ties) keep their file-name order.
-    photos.sort(key=lambda p: p["date"] or "9999")
+    # Oldest first; undated photos (and ties) follow captions.json, then name.
+    listed = {slug(pathlib.Path(k).stem): i for i, k in enumerate(captions)}
+    photos.sort(key=lambda p: (p["date"] or "9999", listed.get(p["id"], len(listed)), p["id"]))
     js = ("/* Built by tools/build-gallery.py. Do not edit by hand: re-run the script. */\n"
           "window.GALLERY_PHOTOS = " + json.dumps(photos, indent=1) + ";\n")
     (OUT / "photos.js").write_text(js)

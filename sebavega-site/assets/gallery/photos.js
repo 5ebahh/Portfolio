@@ -9,7 +9,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Cyan",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Portrait in cool cyan tones of a woman with a short ponytail looking down, wearing black lace",
   "colors": [
    "#8297a4",
@@ -28,7 +28,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Dio",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Inverted pink-toned photo of a woman from behind, hand on her shoulder, with a star on her back",
   "colors": [
    "#fbdfec",
@@ -47,7 +47,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Fallen",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Inverted blue-toned photo of a woman kneeling in mist, one arm reaching upward",
   "colors": [
    "#2b4467",
@@ -66,7 +66,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Heart",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Portrait in deep red light with a heart-shaped beam of pink light over one eye",
   "colors": [
    "#420012",
@@ -85,7 +85,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Heatmap",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Inverted fiery orange portrait of a woman with hands at her face, surrounded by sparks",
   "colors": [
    "#080101",
@@ -104,7 +104,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Purple",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Purple-toned photo of a woman in lace, head bowed, lit from behind",
   "colors": [
    "#5d4659",
@@ -123,7 +123,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Red",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Rose-toned portrait of a woman in black lace, hair across her face, with soft motion blur",
   "colors": [
    "#ce8b8b",
@@ -142,7 +142,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Sharingan",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Inverted black-and-white close-up of an eye with a glowing red patterned iris",
   "colors": [
    "#2c2c2c",
@@ -161,7 +161,7 @@ window.GALLERY_PHOTOS = [
   "date": "",
   "title": "Star",
   "place": "",
-  "chapter": "",
+  "chapter": "Portraits",
   "alt": "Portrait in dark gold tones with a star-shaped beam of yellow light over one eye",
   "colors": [
    "#433101",
@@ -170,5 +170,214 @@ window.GALLERY_PHOTOS = [
    "#201701"
   ],
   "hue": 0.0912
+ },
+ {
+  "id": "bw-2",
+  "thumb": "assets/gallery/bw-2-thumb.webp",
+  "full": "assets/gallery/bw-2.webp",
+  "w": 1823,
+  "h": 2428,
+  "date": "",
+  "title": "BW-2",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Black-and-white photo of a bride and groom at the altar, wrapped together in her veil and a lasso rosary",
+  "colors": [
+   "#6f6f72",
+   "#292929",
+   "#5b5b5d",
+   "#3d3d3e"
+  ],
+  "hue": 2.5588
+ },
+ {
+  "id": "close-up",
+  "thumb": "assets/gallery/close-up-thumb.webp",
+  "full": "assets/gallery/close-up.webp",
+  "w": 1905,
+  "h": 1816,
+  "date": "",
+  "title": "Close-up",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Bride in a lace mantilla veil looking over her shoulder in warm sunlight against a dark background",
+  "colors": [
+   "#070b04",
+   "#0c0d06",
+   "#805c49",
+   "#decec0"
+  ],
+  "hue": 2.9706
+ },
+ {
+  "id": "fence",
+  "thumb": "assets/gallery/fence-thumb.webp",
+  "full": "assets/gallery/fence.webp",
+  "w": 1825,
+  "h": 1385,
+  "date": "",
+  "title": "Fence",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Bride resting her hand on the groom's chest beside a white wooden fence at sunset",
+  "colors": [
+   "#0c151f",
+   "#bfbeb0",
+   "#4b542a",
+   "#7b6444"
+  ],
+  "hue": 2.9157
+ },
+ {
+  "id": "fence-2",
+  "thumb": "assets/gallery/fence-2-thumb.webp",
+  "full": "assets/gallery/fence-2.webp",
+  "w": 1825,
+  "h": 2432,
+  "date": "",
+  "title": "Fence-2",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Bride and groom smiling at each other by a white fence, her lace train spread on the grass",
+  "colors": [
+   "#564c27",
+   "#a39b95",
+   "#877d72",
+   "#373a15"
+  ],
+  "hue": 0.1012
+ },
+ {
+  "id": "golden-hour",
+  "thumb": "assets/gallery/golden-hour-thumb.webp",
+  "full": "assets/gallery/golden-hour.webp",
+  "w": 1486,
+  "h": 2429,
+  "date": "",
+  "title": "Golden Hour",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Bride and groom embracing under trees at golden hour as her veil blows in the wind",
+  "colors": [
+   "#282011",
+   "#6a624f",
+   "#2f2e16",
+   "#1a180d"
+  ],
+  "hue": 0.0787
+ },
+ {
+  "id": "rings",
+  "thumb": "assets/gallery/rings-thumb.webp",
+  "full": "assets/gallery/rings.webp",
+  "w": 1867,
+  "h": 2336,
+  "date": "",
+  "title": "Rings",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Close-up of the couple's hands showing his black wedding band and her gold engagement ring",
+  "colors": [
+   "#bf927d",
+   "#baac9f",
+   "#080a0e",
+   "#1d201e"
+  ],
+  "hue": 0.023
+ },
+ {
+  "id": "rt",
+  "thumb": "assets/gallery/rt-thumb.webp",
+  "full": "assets/gallery/rt.webp",
+  "w": 1753,
+  "h": 2338,
+  "date": "",
+  "title": "RT",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Woman in a sequined navy dress straightening the groom's tie outside a stone church",
+  "colors": [
+   "#b09780",
+   "#161b28",
+   "#79685a",
+   "#29272e"
+  ],
+  "hue": 0.0499
+ },
+ {
+  "id": "rt-2",
+  "thumb": "assets/gallery/rt-2-thumb.webp",
+  "full": "assets/gallery/rt-2.webp",
+  "w": 1869,
+  "h": 2338,
+  "date": "",
+  "title": "RT-2",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Groom in a navy suit and sage tie sitting on stone church steps",
+  "colors": [
+   "#b4a392",
+   "#292935",
+   "#897b6c",
+   "#c2b4a6"
+  ],
+  "hue": 0.0533
+ },
+ {
+  "id": "veil",
+  "thumb": "assets/gallery/veil-thumb.webp",
+  "full": "assets/gallery/veil.webp",
+  "w": 1905,
+  "h": 1430,
+  "date": "",
+  "title": "Veil",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Bride in a lace veil holding a bouquet of pink roses and eucalyptus in a sunlit doorway",
+  "colors": [
+   "#1a0f08",
+   "#22160c",
+   "#140c07",
+   "#100906"
+  ],
+  "hue": 2.9333
+ },
+ {
+  "id": "wedding-doors",
+  "thumb": "assets/gallery/wedding-doors-thumb.webp",
+  "full": "assets/gallery/wedding-doors.webp",
+  "w": 1823,
+  "h": 2372,
+  "date": "",
+  "title": "Wedding Doors",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Groom dipping the bride for a kiss in front of tall carved wooden church doors",
+  "colors": [
+   "#582408",
+   "#ded4ce",
+   "#754f3d",
+   "#c4b1a2"
+  ],
+  "hue": 0.0283
+ },
+ {
+  "id": "bw-1",
+  "thumb": "assets/gallery/bw-1-thumb.webp",
+  "full": "assets/gallery/bw-1.webp",
+  "w": 1825,
+  "h": 2428,
+  "date": "",
+  "title": "BW-1",
+  "place": "",
+  "chapter": "Wedding",
+  "alt": "Black-and-white photo of the groom dipping the bride for a kiss under her veil beside a tree",
+  "colors": [
+   "#9e9c9d",
+   "#252525",
+   "#1c1c1c",
+   "#171717"
+  ],
+  "hue": 2.3843
  }
 ];

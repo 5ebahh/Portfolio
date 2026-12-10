@@ -131,11 +131,22 @@
   // shared out so some pages hold one or two more.
   const MIN_PER_PAGE = 4;
   function gridPages() {
-    const N = photos.length;
-    let count = Math.max(1, Math.floor(N / MIN_PER_PAGE));
-    if (count % 2 && count > 1) count -= 1;
-    const per = Array.from({ length: count }, (_, i) =>
-      Math.floor(N / count) + (i < N % count ? 1 : 0));
+    // Each chapter (a "chapter" in captions.json, e.g. Portraits, Wedding)
+    // starts on a fresh page and gets as many pages as it can fill with at
+    // least MIN_PER_PAGE photos; extras are shared out across its pages.
+    const counts = chapters.map((c) => Math.max(1, Math.floor(c.photos.length / MIN_PER_PAGE)));
+    // The book needs an even number of pages: take one from the chapter with
+    // the most pages to spare (its pages just hold a photo or two more).
+    if (counts.reduce((t, c) => t + c, 0) % 2) {
+      const spare = counts.reduce((best, c, i) => (c > 1 && (best < 0 || c > counts[best]) ? i : best), -1);
+      if (spare >= 0) counts[spare] -= 1;   // otherwise a blank page closes the book
+    }
+    const per = [];
+    chapters.forEach((c, i) => {
+      const n = c.photos.length;
+      const k = counts[i];
+      for (let j = 0; j < k; j++) per.push(Math.floor(n / k) + (j < n % k ? 1 : 0));
+    });
     // Justified rows: each row's prints span the page width at their own
     // proportions. Try every way to split the page's photos into rows (in
     // order, one to three per row) and keep the one that covers the most
