@@ -11,6 +11,8 @@
         the spread; phones zoom to one page and pan across the spread
      3. the pixel magnifying glass (hover, or press and hold on touch)
      4. the photo viewer (click or tap a photo; arrows, swipe, Esc)
+     5. phones (under 700px wide): no book; the photos lie scattered on the
+        desk in a loose cluster per chapter, to drag around and find
    Page positions are in cqw: 1 = 1% of the page's width.
    ===================================================================== */
 (() => {
@@ -372,6 +374,7 @@
     // keeps every art pixel the same size.
     if (Math.abs(Math.round(s) - s) < 0.03) s = Math.round(s);
     root.style.setProperty('--s', s);
+    document.body.style.setProperty('--s', s);   // the desk's pixel size matches the book
     view.style.width = `${artW * s}px`;
     view.style.height = `${VIS_H * s}px`;
     root.dataset.layout = single ? 'single' : 'spread';
@@ -512,7 +515,7 @@
   let resizeTimer = 0;
   addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { fit(); render(); }, 100);
+    resizeTimer = setTimeout(applyMode, 100);
   });
 
   /* ---------- 3. The magnifying glass ---------- */
@@ -554,8 +557,7 @@
     loupeItem = null;
   }
 
-  fit();
-  render();
+  // applyMode() runs once everything below is set up.
 
   let mouse = null;
   stage.addEventListener('pointermove', (e) => {
@@ -638,6 +640,7 @@
     vSwatches.innerHTML = p.colors.map((c) => `<li style="background:${c}" title="${c}"><span class="gal-status">${c}</span></li>`).join('');
     vCount.textContent = `${String(current + 1).padStart(2, '0')} / ${String(readingOrder.length).padStart(2, '0')}`;
     new Image().src = readingOrder[(current + 1) % readingOrder.length].full;
+    markFound(p.id);
   }
 
   stage.addEventListener('click', (e) => {
@@ -660,9 +663,271 @@
   // On close, turn the book to the photo you ended on and focus it.
   viewer.addEventListener('close', async () => {
     const id = readingOrder[current].id;
+    if (tableMode) { tableShow(id); return; }
     await goTo(pageOf.get(id));
     view.querySelector(`.sb-photo[data-photo="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   });
+
+  /* ---------- 5. Phones: photos scattered on the desk ---------- */
+  const table = document.querySelector('.tb');
+  const world = table.querySelector('.tb-world');
+  const hint = table.querySelector('.tb-hint');
+  const countEl = table.querySelector('.tb-count');
+  const DESK_PX = 3;                // pixel size of the desk wood on phones
+  let tableMode = false;
+  let tb = null;                    // the current layout: sizes, positions
+  let pos = { x: 0, y: 0 };         // where the desk is moved to
+  let glide = 0;                    // momentum animation frame
+
+  // Photos opened in the viewer count as found (for this visit).
+  const found = new Set();
+  try { JSON.parse(sessionStorage.getItem('gal-found') || '[]').forEach((id) => found.add(id)); } catch (e) { /* storage off */ }
+  function markFound(id) {
+    found.add(id);
+    try { sessionStorage.setItem('gal-found', JSON.stringify([...found])); } catch (e) { /* storage off */ }
+    updateCount();
+  }
+  function updateCount() {
+    countEl.textContent = `${[...found].filter((id) => byId.has(id)).length} / ${photos.length} Found`;
+  }
+
+  // A steady "random" number for each photo, so the scatter is the same
+  // every visit (and doesn't jump around when the screen rotates).
+  const rand = (n) => {
+    const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  function buildTable() {
+    const vw = table.clientWidth;
+    const vh = table.clientHeight;
+    if (tb && tb.vw === vw && tb.vh === vh) return;   // nothing changed
+    world.innerHTML = '';
+    // Print size follows the narrow side, so a sideways phone isn't all photo.
+    const u = Math.min(vw, vh * 0.75);
+    const cellW = u * 0.6;
+    const cellH = u * 0.64;
+    const items = [];
+    const clusters = chapters.map((c) => {
+      const cols = c.photos.length >= 8 ? 3 : 2;
+      return { c, cols, w: cols * cellW, h: Math.ceil(c.photos.length / cols) * cellH };
+    });
+    // Chapters sit in a 2-column arrangement with a little open desk between.
+    const gap = u * 0.28;
+    const margin = u * 0.22;
+    const colW = [0, 1].map((k) => Math.max(...clusters.filter((_, i) => i % 2 === k).map((cl) => cl.w), 0));
+    const rowH = [];
+    clusters.forEach((cl, i) => { const r = Math.floor(i / 2); rowH[r] = Math.max(rowH[r] || 0, cl.h); });
+    let n = 0;
+    clusters.forEach((cl, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const ox = margin + (col ? colW[0] + gap : 0) + ((colW[col] - cl.w) / 2);
+      const oy = margin + rowH.slice(0, row).reduce((t, h) => t + h + gap, 0);
+      cl.c.photos.forEach((p, k) => {
+        const ratio = p.w / p.h;
+        const w = (ratio >= 1 ? 0.56 : 0.4) * u;
+        const h = (w - 10) / ratio + 10;
+        const cx = ox + (k % cl.cols + 0.5) * cellW + (rand(n) - 0.5) * u * 0.14;
+        const cy = oy + (Math.floor(k / cl.cols) + 0.5) * cellH + (rand(n + 99) - 0.5) * u * 0.12;
+        const tilt = (rand(n + 7) - 0.5) * 11;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tb-photo';
+        btn.dataset.photo = p.id;
+        btn.setAttribute('aria-label', `${[p.title, longDate(p), p.place].filter(Boolean).join(', ')}. Open photo.`);
+        btn.style.cssText = `left:${cx - w / 2}px;top:${cy - h / 2}px;width:${w}px;--tilt:${tilt.toFixed(1)}deg;--swatch:${p.colors[0]};z-index:${1 + Math.floor(rand(n + 3) * 9)}`;
+        btn.innerHTML = `<img src="${esc(p.thumb)}" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" draggable="false">`;
+        world.append(btn);
+        items.push({ id: p.id, cx, cy });
+        n += 1;
+      });
+    });
+    const worldW = margin * 2 + colW[0] + (colW[1] ? gap + colW[1] : 0);
+    const worldH = margin * 2 + rowH.reduce((t, h) => t + h, 0) + gap * (rowH.length - 1);
+    world.style.width = `${worldW}px`;
+    world.style.height = `${worldH}px`;
+    tb = { vw, vh, worldW, worldH, items };
+    // Start on the first photo, with the next ones peeking in.
+    const first = items[0];
+    const b0 = bounds();
+    tb.home = {
+      x: clampTo(vw * 0.45 - first.cx - cellW * 0.15, b0.minX, b0.maxX),
+      y: clampTo(vh * 0.3 - first.cy, b0.minY, b0.maxY),
+    };
+    setPos(tb.home.x, tb.home.y);
+  }
+
+  // How far the desk can move: its edges may come a little way into view.
+  const bounds = () => ({
+    minX: Math.min(0, tb.vw - tb.worldW), maxX: 0,
+    minY: Math.min(0, tb.vh - tb.worldH), maxY: 0,
+  });
+  const clampTo = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+  function setPos(x, y) {
+    const b = bounds();
+    pos = { x: clampTo(x, b.minX - 60, b.maxX + 60), y: clampTo(y, b.minY - 60, b.maxY + 60) };
+    world.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+  }
+
+  function glideTo(x, y) {
+    cancelAnimationFrame(glide);
+    const b = bounds();
+    const to = { x: clampTo(x, b.minX, b.maxX), y: clampTo(y, b.minY, b.maxY) };
+    if (reduced.matches) { setPos(to.x, to.y); return; }
+    const from = { ...pos };
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 420);
+      const e = 1 - (1 - k) ** 3;
+      setPos(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+      if (k < 1) glide = requestAnimationFrame(step);
+    };
+    glide = requestAnimationFrame(step);
+  }
+
+  // Bring a photo into the middle of the screen and focus it.
+  function tableShow(id) {
+    const it = tb?.items.find((i) => i.id === id);
+    if (!it) return;
+    glideTo(tb.vw / 2 - it.cx, tb.vh / 2 - it.cy);
+    world.querySelector(`.tb-photo[data-photo="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  }
+
+  // Dragging, with momentum, a spring back at the edges, and press-and-hold
+  // for the magnifying glass.
+  let drag = null;
+  let lastTap = 0;
+  table.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    cancelAnimationFrame(glide);
+    const item = e.target.closest('.tb-photo');
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false, loupe: false, trail: [[e.timeStamp, e.clientX, e.clientY]], item };
+    if (item) {
+      drag.timer = setTimeout(() => {
+        if (!drag || drag.moved) return;
+        drag.loupe = true;
+        navigator.vibrate?.(8);
+        showLoupe(item, e.clientX, e.clientY, loupe.offsetWidth * 0.55);
+      }, 360);
+    }
+  });
+
+  table.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.sx;
+    const dy = e.clientY - drag.sy;
+    if (drag.loupe) {
+      const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tb-photo') || drag.item;
+      showLoupe(under, e.clientX, e.clientY, loupe.offsetWidth * 0.55);
+      return;
+    }
+    if (!drag.moved && Math.hypot(dx, dy) > 8) {
+      drag.moved = true;
+      clearTimeout(drag.timer);
+      table.setPointerCapture(e.pointerId);
+      table.classList.add('is-dragging');
+      hint.classList.add('is-gone');
+    }
+    if (!drag.moved) return;
+    // Past the edge, the desk follows the finger only part of the way.
+    const b = bounds();
+    const soft = (v, lo, hi) => (v < lo ? lo + (v - lo) * 0.35 : v > hi ? hi + (v - hi) * 0.35 : v);
+    setPos(soft(drag.ox + dx, b.minX, b.maxX), soft(drag.oy + dy, b.minY, b.maxY));
+    drag.trail.push([e.timeStamp, e.clientX, e.clientY]);
+    if (drag.trail.length > 6) drag.trail.shift();
+  });
+
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    clearTimeout(drag.timer);
+    table.classList.remove('is-dragging');
+    const d = drag;
+    drag = null;
+    if (d.loupe) {
+      hideLoupe();
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 400);
+      return;
+    }
+    if (!d.moved) {
+      // Double-tap the open desk to go back to the start.
+      if (!d.item && e.timeStamp - lastTap < 320) glideTo(tb.home.x, tb.home.y);
+      lastTap = e.timeStamp;
+      return;
+    }
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 60);
+    // Keep gliding with the finger's speed, slowing to a stop.
+    const [t0, x0, y0] = d.trail[0];
+    const [t1, x1, y1] = d.trail[d.trail.length - 1];
+    const dt = Math.max(16, t1 - t0);
+    let vx = (x1 - x0) / dt;
+    let vy = (y1 - y0) / dt;
+    if (reduced.matches || e.timeStamp - t1 > 80) { vx = 0; vy = 0; }
+    let prev = performance.now();
+    const step = (t) => {
+      const ms = Math.min(40, t - prev);
+      prev = t;
+      const b = bounds();
+      let x = pos.x + vx * ms;
+      let y = pos.y + vy * ms;
+      vx *= 0.95 ** (ms / 16);
+      vy *= 0.95 ** (ms / 16);
+      // Spring back inside the edges.
+      const pull = (v, lo, hi) => (v < lo ? v + (lo - v) * 0.2 : v > hi ? v - (v - hi) * 0.2 : v);
+      const px = pull(x, b.minX, b.maxX);
+      const py = pull(y, b.minY, b.maxY);
+      if (px !== x) vx *= 0.5;
+      if (py !== y) vy *= 0.5;
+      x = px; y = py;
+      setPos(x, y);
+      const inside = x >= b.minX - 0.5 && x <= b.maxX + 0.5 && y >= b.minY - 0.5 && y <= b.maxY + 0.5;
+      if (Math.hypot(vx, vy) > 0.02 || !inside) glide = requestAnimationFrame(step);
+    };
+    glide = requestAnimationFrame(step);
+  };
+  table.addEventListener('pointerup', endDrag);
+  table.addEventListener('pointercancel', endDrag);
+  table.addEventListener('contextmenu', (e) => { if (e.target.closest('.tb-photo')) e.preventDefault(); });
+
+  // Tap (or Enter on a focused photo) opens it in the viewer.
+  world.addEventListener('click', (e) => {
+    const item = e.target.closest('.tb-photo');
+    if (!item || suppressClick) return;
+    show(readingOrder.findIndex((p) => p.id === item.dataset.photo));
+    viewer.showModal();
+  });
+  // Tabbing to a photo brings it into view.
+  world.addEventListener('focusin', (e) => {
+    const item = e.target.closest('.tb-photo');
+    if (!item || !tb) return;
+    const it = tb.items.find((i) => i.id === item.dataset.photo);
+    const sx = it.cx + pos.x;
+    const sy = it.cy + pos.y;
+    if (sx < 0 || sx > tb.vw || sy < 0 || sy > tb.vh) glideTo(tb.vw / 2 - it.cx, tb.vh / 2 - it.cy);
+  });
+
+  /* ---------- Book or desk ---------- */
+  function applyMode() {
+    const phone = phoneWidth.matches;
+    if (phone !== tableMode) hideLoupe();
+    tableMode = phone;
+    root.hidden = phone;
+    table.hidden = !phone;
+    document.body.classList.toggle('gal-table', phone);
+    document.body.style.setProperty('--hdr', `${header.offsetHeight}px`);
+    if (phone) {
+      document.body.style.setProperty('--s', DESK_PX);
+      buildTable();
+      updateCount();
+    } else {
+      fit();
+      render();
+    }
+  }
+  phoneWidth.addEventListener('change', applyMode);
+  applyMode();
 
   let swipe = null;
   viewer.addEventListener('touchstart', (e) => {

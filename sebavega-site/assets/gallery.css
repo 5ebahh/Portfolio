@@ -30,6 +30,18 @@
   padding: 14px 0;
 }
 
+/* The desk: pixel wood planks under the book (and under the photos on
+   phones), drawn at the same pixel size as the book art (--s, set by
+   gallery.js). The tile is assets/gallery/book/desk-wood.webp. */
+.gallery-main {
+  background: #a17c50 url("gallery/book/desk-wood.webp") repeat;
+  background-size: calc(192px * var(--s, 3)) calc(60px * var(--s, 3));
+  background-position: center top;
+  image-rendering: pixelated;
+}
+
+.gallery-main > * { image-rendering: auto; }
+
 .gal-sr {
   position: absolute;
   width: 1px;
@@ -69,6 +81,8 @@
 .bk {
   --frame: 0;
   position: relative;
+  /* A soft pixel shadow on the desk. */
+  filter: drop-shadow(calc(3px * var(--s)) calc(4px * var(--s)) 0 #3b261633);
   top: calc(-16px * var(--s));   /* tuck the art's empty top rows above the frame */
   width: calc(270px * var(--s));
   height: calc(181px * var(--s));
@@ -541,6 +555,83 @@
   }
 }
 
+
+/* ---------- Phones: photos scattered on the desk ---------- */
+.tb {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  touch-action: none;           /* every drag moves the desk, never the page */
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tb[hidden] { display: none; }
+.tb.is-dragging { cursor: grabbing; }
+
+.tb-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.tb-photo {
+  position: absolute;
+  padding: 5px;
+  border: 0;
+  background: #fffdf6;
+  box-shadow: 4px 5px 0 #3b261640;
+  transform: rotate(var(--tilt, 0deg));
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tb-photo * { pointer-events: none; }
+
+.tb-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--swatch, #dfdfd9);
+}
+
+.tb-photo:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.tb-hint,
+.tb-count {
+  position: absolute;
+  left: 50%;
+  margin: 0;
+  padding: 6px 12px 5px;
+  font: 400 16px/1 var(--gal-pixel);
+  color: var(--ink);
+  background: #fffdf6;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 #3b261640;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tb-count { bottom: max(14px, env(safe-area-inset-bottom)); }
+.tb-hint { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 40px); transition: opacity .3s steps(3); }
+.tb-hint.is-gone { opacity: 0; }
+
+/* While the desk is showing, the page itself doesn't scroll (so a drag is
+   never mistaken for a scroll) and the footer steps aside. */
+body.gal-table { overflow: hidden; overscroll-behavior: none; }
+body.gal-table .site-footer { display: none; }
+body.gal-table .gallery-main {
+  height: calc(100svh - var(--hdr, 84px));
+  min-height: 0;
+  padding: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .gal-loupe,
